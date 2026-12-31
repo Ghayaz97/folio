@@ -5,6 +5,12 @@ function isPublicPath(pathname: string): boolean {
   if (pathname === "/s" || pathname.startsWith("/s/")) return true;
   if (pathname === "/sign-in" || pathname.startsWith("/sign-in/")) return true;
   if (pathname === "/sign-up" || pathname.startsWith("/sign-up/")) return true;
+  if (
+    process.env.NODE_ENV !== "production" &&
+    (pathname === "/dev" || pathname.startsWith("/dev/"))
+  ) {
+    return true;
+  }
   return false;
 }
 
