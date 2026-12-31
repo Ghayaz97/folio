@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@source not "../lib/site";
 
 /*
  * Folio design tokens — the single shared place for colors and fonts.
