@@ -81,6 +81,9 @@ export async function getFreeAiEditLimit(userId: string): Promise<number> {
       FREE_AI_ALLOWANCE_FLAG_KEY,
       userId,
     );
+    if (typeof posthog.flush === "function") {
+      await posthog.flush().catch(() => {});
+    }
     if (!result?.enabled) {
       return FREE_AI_EDIT_LIMIT;
     }
@@ -204,10 +207,19 @@ export async function getAiEditUsage(
   };
 }
 
+function isUniqueConstraintError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error as { code?: unknown }).code === "P2002"
+  );
+}
+
 /**
  * Atomically checks and consumes one AI edit for `userId` in the current UTC
  * month. Returns `{ allowed: false }` when the user has reached their plan's
- * monthly allowance.
+ * monthly allowance. Retries once on first-of-month concurrent `P2002` upsert races.
  */
 export async function consumeAiEdit(
   userId: string,
@@ -217,48 +229,84 @@ export async function consumeAiEdit(
   const month = getCurrentUsageMonth(now);
   const limit = await resolveAiEditLimit(userId, plan);
 
-  return prisma.$transaction(async (tx) => {
-    await tx.aiEditUsage.upsert({
-      where: { userId_month: { userId, month } },
-      create: { userId, month, count: 0 },
-      update: {},
-    });
+  const attemptConsume = () =>
+    prisma.$transaction(async (tx) => {
+      await tx.aiEditUsage.upsert({
+        where: { userId_month: { userId, month } },
+        create: { userId, month, count: 0 },
+        update: {},
+      });
 
-    const updated = await tx.aiEditUsage.updateMany({
-      where: {
-        userId,
-        month,
-        count: { lt: limit },
-      },
-      data: {
-        count: { increment: 1 },
-      },
-    });
+      const updated = await tx.aiEditUsage.updateMany({
+        where: {
+          userId,
+          month,
+          count: { lt: limit },
+        },
+        data: {
+          count: { increment: 1 },
+        },
+      });
 
-    const current = await tx.aiEditUsage.findUnique({
-      where: { userId_month: { userId, month } },
-      select: { count: true },
-    });
-    const used = current?.count ?? limit;
+      const current = await tx.aiEditUsage.findUnique({
+        where: { userId_month: { userId, month } },
+        select: { count: true },
+      });
+      const used = current?.count ?? limit;
 
-    if (updated.count === 0) {
+      if (updated.count === 0) {
+        return {
+          allowed: false as const,
+          plan,
+          month,
+          used,
+          limit,
+          remaining: 0 as const,
+        };
+      }
+
       return {
-        allowed: false,
+        allowed: true as const,
         plan,
         month,
         used,
         limit,
-        remaining: 0,
+        remaining: Math.max(0, limit - used),
       };
-    }
+    });
 
-    return {
-      allowed: true,
-      plan,
-      month,
-      used,
-      limit,
-      remaining: Math.max(0, limit - used),
-    };
-  });
+  try {
+    return await attemptConsume();
+  } catch (error) {
+    if (isUniqueConstraintError(error)) {
+      return attemptConsume();
+    }
+    throw error;
+  }
+}
+
+/**
+ * Refunds one previously consumed AI edit credit (e.g. when Gemini fails,
+ * the request is aborted, or an AI edit applies zero changes). Never drops
+ * below zero.
+ */
+export async function refundAiEdit(
+  userId: string,
+  month: string = getCurrentUsageMonth(),
+): Promise<void> {
+  if (!userId || !month) return;
+  try {
+    await prisma.aiEditUsage.updateMany({
+      where: {
+        userId,
+        month,
+        count: { gt: 0 },
+      },
+      data: {
+        count: { decrement: 1 },
+      },
+    });
+  } catch {
+    // Refund failures must not mask the original response.
+  }
 }

@@ -95,6 +95,7 @@ const IFRAME_SHELL_HTML = `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com https://api.fontshare.com; font-src https://fonts.gstatic.com https://cdn.fontshare.com; img-src 'self' https://*.public.blob.vercel-storage.com;">
     <style id="folio-site-css"></style>
     <style id="folio-theme-override"></style>
     <style id="folio-editor-chrome">
@@ -506,11 +507,26 @@ export const EditorCanvas = forwardRef<EditorCanvasHandle, EditorCanvasProps>(
       [finishActiveEdit, scale],
     );
 
+    const recomputeToolbarRef = useRef(recomputeToolbar);
+    useLayoutEffect(() => {
+      recomputeToolbarRef.current = recomputeToolbar;
+    }, [recomputeToolbar]);
+
+    // Sync edit vs. preview mode attribute without rebuilding the iframe DOM.
+    useEffect(() => {
+      if (!iframeReady) return;
+      const doc = iframeRef.current?.contentDocument;
+      if (!doc?.body) return;
+      doc.body.dataset.folioMode = previewMode ? "preview" : "edit";
+    }, [iframeReady, previewMode]);
+
     // Sync rendered site HTML, compiled CSS, and fonts into the iframe.
     useEffect(() => {
       if (!iframeReady) return;
       const doc = iframeRef.current?.contentDocument;
       if (!doc?.body) return;
+
+      let cancelled = false;
 
       // Clear any stale active edit reference before replacing DOM.
       activeEditRef.current = null;
@@ -519,7 +535,6 @@ export const EditorCanvas = forwardRef<EditorCanvasHandle, EditorCanvasProps>(
       const bodyHtml = bodyMarkup(site);
       doc.documentElement.lang = site.page.lang;
       doc.body.className = BODY_CLASS;
-      doc.body.dataset.folioMode = previewMode ? "preview" : "edit";
       doc.body.innerHTML = bodyHtml;
 
       const styleEl = doc.getElementById("folio-site-css");
@@ -537,26 +552,23 @@ export const EditorCanvas = forwardRef<EditorCanvasHandle, EditorCanvasProps>(
       syncIframeFonts(doc, [site.theme.displayFont, site.theme.bodyFont]);
 
       const raf = requestAnimationFrame(() => {
+        if (cancelled) return;
         measureHeight();
-        recomputeToolbar();
+        recomputeToolbarRef.current();
       });
 
       const onFontsReady = () => {
+        if (cancelled) return;
         measureHeight();
-        recomputeToolbar();
+        recomputeToolbarRef.current();
       };
       doc.fonts?.ready.then(onFontsReady);
 
-      return () => cancelAnimationFrame(raf);
-    }, [
-      compilerReady,
-      iframeReady,
-      initialCss,
-      measureHeight,
-      previewMode,
-      recomputeToolbar,
-      site,
-    ]);
+      return () => {
+        cancelled = true;
+        cancelAnimationFrame(raf);
+      };
+    }, [compilerReady, iframeReady, initialCss, measureHeight, site]);
 
     // Live accent color preview override (while dragging color picker).
     useEffect(() => {
@@ -812,6 +824,7 @@ export const EditorCanvas = forwardRef<EditorCanvasHandle, EditorCanvasProps>(
             ref={iframeRef}
             title={`${site.page.title} canvas`}
             srcDoc={IFRAME_SHELL_HTML}
+            sandbox="allow-same-origin"
             onLoad={() => setIframeReady(true)}
             className={styles.iframe}
             style={{

@@ -164,6 +164,36 @@ function isPrivateIpv4(ip: string): boolean {
   return false;
 }
 
+function expandIpv6ToHextets(ip: string): number[] | null {
+  // Handle embedded IPv4 suffix (e.g. ::ffff:127.0.0.1, ::127.0.0.1, 64:ff9b::127.0.0.1)
+  let normalized = ip;
+  const lastColon = normalized.lastIndexOf(":");
+  if (lastColon !== -1 && normalized.includes(".")) {
+    const ipv4Part = normalized.slice(lastColon + 1);
+    if (isIP(ipv4Part) !== 4) return null;
+    const octets = ipv4Part.split(".").map((n) => Number.parseInt(n, 10));
+    const hi = ((octets[0] << 8) | octets[1]).toString(16);
+    const lo = ((octets[2] << 8) | octets[3]).toString(16);
+    normalized = `${normalized.slice(0, lastColon + 1)}${hi}:${lo}`;
+  }
+
+  const parts = normalized.split("::");
+  if (parts.length > 2) return null;
+  const left = parts[0] ? parts[0].split(":") : [];
+  const right = parts.length === 2 && parts[1] ? parts[1].split(":") : [];
+  const missing = 8 - (left.length + right.length);
+  if (missing < 0 || (parts.length === 1 && missing !== 0)) return null;
+
+  const full = [...left, ...Array<string>(missing).fill("0"), ...right];
+  const hextets: number[] = [];
+  for (const h of full) {
+    const val = Number.parseInt(h, 16);
+    if (!Number.isFinite(val) || val < 0 || val > 0xffff) return null;
+    hextets.push(val);
+  }
+  return hextets;
+}
+
 export function isPrivateOrReservedIp(rawIp: string): boolean {
   const ip = rawIp.trim().toLowerCase().replace(/^\[|\]$/g, "");
   const version = isIP(ip);
@@ -171,17 +201,41 @@ export function isPrivateOrReservedIp(rawIp: string): boolean {
     return isPrivateIpv4(ip);
   }
   if (version === 6) {
-    if (ip === "::" || ip === "::1") return true;
-    // IPv4-mapped IPv6 (e.g. ::ffff:127.0.0.1)
-    if (ip.startsWith("::ffff:")) {
-      const mapped = ip.slice("::ffff:".length);
-      if (isIP(mapped) === 4) {
-        return isPrivateIpv4(mapped);
-      }
+    const hextets = expandIpv6ToHextets(ip);
+    if (!hextets) return true;
+
+    const allZeroPrefix6 =
+      hextets[0] === 0 &&
+      hextets[1] === 0 &&
+      hextets[2] === 0 &&
+      hextets[3] === 0 &&
+      hextets[4] === 0 &&
+      hextets[5] === 0;
+    // :: (unspecified), ::1 (loopback), and IPv4-compatible ::w.x.y.z
+    if (allZeroPrefix6) return true;
+
+    // IPv4-mapped ::ffff:w.x.y.z and IPv4-translated ::ffff:0:w.x.y.z
+    if (
+      hextets[0] === 0 &&
+      hextets[1] === 0 &&
+      hextets[2] === 0 &&
+      hextets[3] === 0 &&
+      ((hextets[4] === 0 && hextets[5] === 0xffff) ||
+        (hextets[4] === 0xffff && hextets[5] === 0))
+    ) {
+      const a = (hextets[6] >> 8) & 0xff;
+      const b = hextets[6] & 0xff;
+      const c = (hextets[7] >> 8) & 0xff;
+      const d = hextets[7] & 0xff;
+      return isPrivateIpv4(`${a}.${b}.${c}.${d}`);
+    }
+
+    // NAT64 well-known prefix 64:ff9b::/96 and local-use 64:ff9b:1::/48
+    if (hextets[0] === 0x0064 && hextets[1] === 0xff9b) {
       return true;
     }
-    const firstHextet = ip.split(":")[0] ?? "";
-    const firstVal = Number.parseInt(firstHextet || "0", 16);
+
+    const firstVal = hextets[0];
     if ((firstVal & 0xfe00) === 0xfc00) return true; // fc00::/7 unique local
     if ((firstVal & 0xffc0) === 0xfe80) return true; // fe80::/10 link-local
     if ((firstVal & 0xff00) === 0xff00) return true; // ff00::/8 multicast

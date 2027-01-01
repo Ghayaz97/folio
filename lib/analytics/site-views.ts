@@ -76,6 +76,9 @@ export function normalizePostHogApiHost(rawHost: string | undefined): string {
 
   try {
     const parsed = new URL(trimmed);
+    if (parsed.protocol !== "https:") {
+      return DEFAULT_API_HOST;
+    }
     const hostname = parsed.hostname
       .toLowerCase()
       .replace(/^([a-z0-9-]+)\.i\.posthog\.com$/, "$1.posthog.com");

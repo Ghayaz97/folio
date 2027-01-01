@@ -443,7 +443,7 @@ describe("lib/ai/build-site", () => {
       );
     }
 
-    // Recorded on the site_generated event
+    // Recorded on the site_generated event with PostHog experiment attribution
     expect(mockCaptureServerEvent).toHaveBeenCalledWith(
       "site_generated",
       expect.objectContaining({
@@ -451,7 +451,12 @@ describe("lib/ai/build-site", () => {
         model: FAST_GEMINI_MODEL,
         experiment_variant: "fast",
       }),
-      { distinctId: "user_fast" },
+      {
+        distinctId: "user_fast",
+        extraProperties: {
+          "$feature/first-draft-model": "fast",
+        },
+      },
     );
   });
 });

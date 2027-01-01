@@ -71,6 +71,8 @@ export type ServerCaptureOptions = {
   distinctId?: string;
   /** Marks traffic from an AI/test user so it can be separated from real users. */
   simulated?: boolean;
+  /** Extra internal/PostHog properties (e.g. `$feature/<flag-key>`). */
+  extraProperties?: Record<string, unknown>;
 };
 
 /**
@@ -94,6 +96,7 @@ export async function captureServerEvent<K extends EventName>(
       event,
       properties: {
         ...properties,
+        ...options.extraProperties,
         ...getBaseProperties(options.simulated),
       },
     });

@@ -66,8 +66,18 @@ export async function createSiteCssCompiler(
 
 const CLASS_ATTR_RE = /\bclass\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
 
+function decodeClassEntities(value: string): string {
+  if (!value.includes("&")) return value;
+  return value
+    .replace(/&amp;/gi, "&")
+    .replace(/&#39;|&#x27;|&apos;/gi, "'")
+    .replace(/&quot;|&#34;|&#x22;/gi, '"');
+}
+
 /**
  * Extracts unique Tailwind utility class candidates from sanitized HTML.
+ * Decodes HTML entities (e.g. `&amp;` from sanitize-html) so Tailwind
+ * arbitrary variants like `[&::-webkit-details-marker]:hidden` compile.
  */
 export function extractClassCandidates(html: string): string[] {
   const candidates = new Set<string>();
@@ -75,7 +85,7 @@ export function extractClassCandidates(html: string): string[] {
 
   let match: RegExpExecArray | null;
   while ((match = CLASS_ATTR_RE.exec(html)) !== null) {
-    const raw = match[1] ?? match[2] ?? "";
+    const raw = decodeClassEntities(match[1] ?? match[2] ?? "");
     for (const token of raw.split(/\s+/)) {
       if (token) {
         candidates.add(token);

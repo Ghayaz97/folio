@@ -2,7 +2,7 @@ import { auth } from "@clerk/nextjs/server";
 import { runSiteBuild } from "@/lib/ai/build-site";
 import { getGeminiApiKey } from "@/lib/ai/client";
 import type { BuildStreamEvent } from "@/lib/ai/types";
-import { consumeAiEdit, resolvePlanFromHas } from "@/lib/billing";
+import { consumeAiEdit, refundAiEdit, resolvePlanFromHas } from "@/lib/billing";
 import type { TemplateId } from "@/lib/events";
 import { captureServerException } from "@/lib/events.server";
 import { isEventTemplateId } from "@/lib/site/templates";
@@ -113,16 +113,17 @@ export async function POST(request: Request) {
           onEvent: send,
         });
       } catch (error) {
+        await refundAiEdit(userId, quota.month);
         if (!isAbortError(error)) {
           await captureServerException(error, {
             distinctId: userId,
             properties: { route: "/api/ai/build" },
           });
-          const message =
-            error instanceof Error && error.message
-              ? error.message
-              : "Something went wrong while building your site. Please try again.";
-          send({ type: "error", message });
+          send({
+            type: "error",
+            message:
+              "Something went wrong while building your site. Please try again.",
+          });
         }
       } finally {
         if (!closed) {

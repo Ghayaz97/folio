@@ -129,7 +129,14 @@ function PublishModalContent({
         const res = await fetch(`/api/sites/slug-check?${params.toString()}`, {
           signal: controller.signal,
         });
-        if (!res.ok) return;
+        if (!res.ok) {
+          setRemoteCheck({
+            forSlug: targetSlug,
+            available: false,
+            reason: "Unable to verify address availability right now.",
+          });
+          return;
+        }
         const data = (await res.json()) as {
           available: boolean;
           slug: string;
@@ -140,8 +147,13 @@ function PublishModalContent({
           available: data.available,
           reason: data.reason,
         });
-      } catch {
-        // Aborted or offline — keep quiet.
+      } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") return;
+        setRemoteCheck({
+          forSlug: targetSlug,
+          available: false,
+          reason: "Unable to verify address availability right now.",
+        });
       }
     }, 280);
 

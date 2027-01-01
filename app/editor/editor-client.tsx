@@ -864,15 +864,8 @@ export function EditorClient({
           }
         };
 
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-
-          const frames = buffer.split("\n\n");
-          buffer = frames.pop() ?? "";
-
-          for (const frame of frames) {
+        const processFrames = (rawFrames: string[]) => {
+          for (const frame of rawFrames) {
             const dataLines = frame
               .split(/\r?\n/)
               .filter((line) => line.startsWith("data:"))
@@ -886,6 +879,21 @@ export function EditorClient({
               // Ignore malformed SSE chunks.
             }
           }
+        };
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+
+          const frames = buffer.split(/\r?\n\r?\n/);
+          buffer = frames.pop() ?? "";
+          processFrames(frames);
+        }
+
+        buffer += decoder.decode();
+        if (buffer.trim()) {
+          processFrames(buffer.split(/\r?\n\r?\n/));
         }
       } catch (error) {
         if (error instanceof Error && error.name === "AbortError") {
@@ -908,9 +916,9 @@ export function EditorClient({
       } finally {
         if (abortControllerRef.current === controller) {
           abortControllerRef.current = null;
+          setIsBuilding(false);
+          setBuildStatus(null);
         }
-        setIsBuilding(false);
-        setBuildStatus(null);
       }
     },
     [openPaywall, pushHistorySnapshot, scheduleAutosave, showToast],

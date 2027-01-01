@@ -79,8 +79,21 @@ export function isTransientGeminiError(error: unknown): boolean {
   return false;
 }
 
-function defaultSleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+function defaultSleep(ms: number, signal?: AbortSignal): Promise<void> {
+  if (signal?.aborted) {
+    return Promise.reject(new DOMException("Aborted", "AbortError"));
+  }
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(new DOMException("Aborted", "AbortError"));
+    };
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
 }
 
 function formatOverloadError(error: unknown): Error {
@@ -105,27 +118,32 @@ export function withGeminiRetry(
     options.fallbackModel === undefined
       ? FAST_GEMINI_MODEL
       : options.fallbackModel;
-  const sleep = options.sleep ?? defaultSleep;
+  const sleep: (ms: number, signal?: AbortSignal) => Promise<void> =
+    options.sleep ?? defaultSleep;
 
   return {
     async generateContent(
       params: TracedGenerateContentParams,
     ): Promise<GenerateContentResponse> {
+      const signal = params.config?.abortSignal;
       let lastError: unknown;
 
       for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+        if (signal?.aborted) {
+          throw new DOMException("Aborted", "AbortError");
+        }
         try {
           return await inner.generateContent(params);
         } catch (error) {
           lastError = error;
-          if (!isTransientGeminiError(error)) {
+          if (signal?.aborted || !isTransientGeminiError(error)) {
             throw error;
           }
           if (attempt < maxAttempts - 1) {
             const delay = Math.round(
               baseDelayMs * Math.pow(2, attempt) * (0.85 + Math.random() * 0.3),
             );
-            await sleep(delay);
+            await sleep(delay, signal);
           }
         }
       }
@@ -142,15 +160,18 @@ export function withGeminiRetry(
         };
 
         for (let attempt = 0; attempt < 2; attempt += 1) {
+          if (signal?.aborted) {
+            throw new DOMException("Aborted", "AbortError");
+          }
           try {
             return await inner.generateContent(fallbackParams);
           } catch (error) {
             lastError = error;
-            if (!isTransientGeminiError(error)) {
+            if (signal?.aborted || !isTransientGeminiError(error)) {
               throw error;
             }
             if (attempt === 0) {
-              await sleep(baseDelayMs);
+              await sleep(baseDelayMs, signal);
             }
           }
         }

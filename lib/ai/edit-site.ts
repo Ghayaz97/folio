@@ -515,9 +515,12 @@ export async function runSiteEdit(
         responseMimeType: "application/json",
         responseSchema: ELEMENT_EDIT_SCHEMA,
         temperature: 0.35,
+        maxOutputTokens: 8192,
+        ...(options.signal ? { abortSignal: options.signal } : {}),
       },
       posthogDistinctId: options.userId,
       posthogTraceId: traceId,
+      posthogPrivacyMode: true,
       posthogProperties: {
         site_id: options.siteId,
         step: "chat_edit",
@@ -586,7 +589,7 @@ export async function runSiteEdit(
       ) {
         const replaced = targetSection.html.replace(
           selection.outerHtml,
-          cleanedHtml,
+          () => cleanedHtml,
         );
         workingSite = updateSection(workingSite, selection.sectionId, {
           html: replaced,
@@ -646,9 +649,12 @@ export async function runSiteEdit(
       responseMimeType: "application/json",
       responseSchema: SITE_EDIT_SCHEMA,
       temperature: 0.35,
+      maxOutputTokens: 8192,
+      ...(options.signal ? { abortSignal: options.signal } : {}),
     },
     posthogDistinctId: options.userId,
     posthogTraceId: traceId,
+    posthogPrivacyMode: true,
     posthogProperties: {
       site_id: options.siteId,
       step: "chat_edit",

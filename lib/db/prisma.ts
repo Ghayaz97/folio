@@ -37,10 +37,19 @@ function createPrismaClient(): PrismaClient {
 
   const pool =
     globalForPrisma.prismaPool ??
-    new Pool({
-      connectionString,
-      max: 10,
-    });
+    (() => {
+      const created = new Pool({
+        connectionString,
+        max: 5,
+        connectionTimeoutMillis: 5_000,
+        idleTimeoutMillis: 30_000,
+      });
+      // Prevent unhandled 'error' events on idle clients from crashing Node.js.
+      created.on("error", (err) => {
+        console.error("[prisma] Unexpected idle PostgreSQL pool error:", err);
+      });
+      return created;
+    })();
 
   if (process.env.NODE_ENV !== "production") {
     globalForPrisma.prismaPool = pool;

@@ -6,6 +6,7 @@ import {
 } from "./events";
 
 const IDENTIFIED_USER_KEY = "folio_posthog_identified_user";
+const IDENTIFIED_PROPS_KEY = "folio_posthog_identified_props";
 
 export type BrowserCaptureOptions = {
   /** Marks traffic from an AI/test user so it can be separated from real users. */
@@ -50,15 +51,22 @@ export function identifyBrowserUser(
 
   try {
     const previousUserId = window.sessionStorage.getItem(IDENTIFIED_USER_KEY);
+    const hasProps = Boolean(properties && Object.keys(properties).length > 0);
+    const serializedProps = hasProps ? JSON.stringify(properties) : "";
+
     if (previousUserId === userId && posthog.get_distinct_id() === userId) {
+      const previousProps =
+        window.sessionStorage.getItem(IDENTIFIED_PROPS_KEY) ?? "";
+      if (hasProps && serializedProps !== previousProps && properties) {
+        posthog.setPersonProperties(properties);
+        window.sessionStorage.setItem(IDENTIFIED_PROPS_KEY, serializedProps);
+      }
       return;
     }
 
-    posthog.identify(
-      userId,
-      properties && Object.keys(properties).length > 0 ? properties : undefined
-    );
+    posthog.identify(userId, hasProps ? properties : undefined);
     window.sessionStorage.setItem(IDENTIFIED_USER_KEY, userId);
+    window.sessionStorage.setItem(IDENTIFIED_PROPS_KEY, serializedProps);
   } catch {
     // Analytics must never break the app.
   }
@@ -81,6 +89,7 @@ export function resetBrowserUser(): void {
     }
 
     window.sessionStorage.removeItem(IDENTIFIED_USER_KEY);
+    window.sessionStorage.removeItem(IDENTIFIED_PROPS_KEY);
     posthog.reset();
     posthog.register(getBaseProperties());
   } catch {

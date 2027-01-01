@@ -4,7 +4,7 @@ import { checkSlugAvailability } from "@/lib/db/sites";
 import { captureServerException } from "@/lib/events.server";
 
 export async function GET(request: NextRequest) {
-  const { isAuthenticated, userId } = await auth();
+  const { isAuthenticated, userId, orgId } = await auth();
   if (!isAuthenticated || !userId) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -13,7 +13,10 @@ export async function GET(request: NextRequest) {
   const siteId = request.nextUrl.searchParams.get("siteId")?.trim() || undefined;
 
   try {
-    const result = await checkSlugAvailability(rawSlug, siteId);
+    const result = await checkSlugAvailability(rawSlug, siteId, {
+      userId,
+      orgId,
+    });
     return Response.json(result);
   } catch (error) {
     await captureServerException(error, {

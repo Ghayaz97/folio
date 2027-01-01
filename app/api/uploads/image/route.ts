@@ -4,6 +4,7 @@ import { captureServerException } from "@/lib/events.server";
 import { getConfiguredBlobStoreHost } from "@/lib/site/sanitize";
 import {
   ImageUploadError,
+  MAX_IMAGE_UPLOAD_BYTES,
   buildBlobPathname,
   downloadRemoteImage,
   normalizeImageUploadKind,
@@ -47,6 +48,16 @@ export async function POST(request: Request) {
         return Response.json(
           { error: "Select an image file to upload." },
           { status: 400 },
+        );
+      }
+
+      if (entry.size > MAX_IMAGE_UPLOAD_BYTES) {
+        return Response.json(
+          {
+            error: "Image is too large (maximum 4 MB).",
+            code: "FILE_TOO_LARGE",
+          },
+          { status: 413 },
         );
       }
 

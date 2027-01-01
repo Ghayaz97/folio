@@ -224,6 +224,9 @@ export async function resolveFirstDraftModel(options: {
       FIRST_DRAFT_MODEL_FLAG_KEY,
       options.userId,
     );
+    if (typeof posthog.flush === "function") {
+      await posthog.flush().catch(() => {});
+    }
     if (result?.variant === "fast") {
       return { model: FAST_GEMINI_MODEL, experimentVariant: "fast" };
     }
@@ -234,6 +237,14 @@ export async function resolveFirstDraftModel(options: {
   } catch {
     return { model: STRONG_GEMINI_MODEL };
   }
+}
+
+function escapeHtmlText(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
 
 function throwIfAborted(signal?: AbortSignal): void {
@@ -296,9 +307,12 @@ export async function runSiteBuild(
       responseMimeType: "application/json",
       responseSchema: DESIGN_BRIEF_SCHEMA,
       temperature: 0.7,
+      maxOutputTokens: 4096,
+      ...(options.signal ? { abortSignal: options.signal } : {}),
     },
     posthogDistinctId: options.userId,
     posthogTraceId: traceId,
+    posthogPrivacyMode: true,
     posthogProperties: {
       site_id: siteId,
       step: "design_brief",
@@ -373,9 +387,12 @@ export async function runSiteBuild(
       config: {
         systemInstruction: getSectionSystemInstruction(),
         temperature: 0.6,
+        maxOutputTokens: 8192,
+        ...(options.signal ? { abortSignal: options.signal } : {}),
       },
       posthogDistinctId: options.userId,
       posthogTraceId: traceId,
+      posthogPrivacyMode: true,
       posthogProperties: {
         site_id: siteId,
         step: "section",
@@ -394,7 +411,7 @@ export async function runSiteBuild(
     throwIfAborted(options.signal);
 
     const rawHtml = unwrapOuterSectionTag(sectionResponse.text ?? "");
-    const fallbackHtml = `<div class="mx-auto max-w-5xl px-6 py-16"><h2 class="font-display text-3xl text-fg">${planned.name}</h2><p class="mt-3 text-muted">${planned.purpose}</p></div>`;
+    const fallbackHtml = `<div class="mx-auto max-w-5xl px-6 py-16"><h2 class="font-display text-3xl text-fg">${escapeHtmlText(planned.name)}</h2><p class="mt-3 text-muted">${escapeHtmlText(planned.purpose)}</p></div>`;
 
     site = addSection(site, {
       id: planned.id,
@@ -442,7 +459,16 @@ export async function runSiteBuild(
           ? { experiment_variant: experimentVariant }
           : {}),
       },
-      { distinctId: options.userId },
+      {
+        distinctId: options.userId,
+        ...(experimentVariant
+          ? {
+              extraProperties: {
+                [`$feature/${FIRST_DRAFT_MODEL_FLAG_KEY}`]: experimentVariant,
+              },
+            }
+          : {}),
+      },
     );
   }
 

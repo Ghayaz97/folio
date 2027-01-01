@@ -31,6 +31,24 @@ function cleanReferrer(raw: unknown, requestHost: string | null): string | null 
 }
 
 export async function POST(request: Request) {
+  const contentLength = Number(request.headers.get("content-length") ?? "0");
+  if (Number.isFinite(contentLength) && contentLength > 4096) {
+    return new Response(null, { status: 413 });
+  }
+
+  const requestHost = request.headers.get("host");
+  const origin = request.headers.get("origin");
+  if (origin && requestHost) {
+    try {
+      const parsedOrigin = new URL(origin);
+      if (parsedOrigin.host.toLowerCase() !== requestHost.toLowerCase()) {
+        return new Response(null, { status: 204 });
+      }
+    } catch {
+      return new Response(null, { status: 204 });
+    }
+  }
+
   let body: Record<string, unknown>;
   try {
     const parsed = (await request.json()) as unknown;
@@ -53,7 +71,6 @@ export async function POST(request: Request) {
       return new Response(null, { status: 204 });
     }
 
-    const requestHost = request.headers.get("host");
     const source = cleanSource(body.utm_source ?? body.source);
     const referrer = cleanReferrer(body.referrer, requestHost);
 

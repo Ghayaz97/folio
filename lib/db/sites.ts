@@ -204,13 +204,12 @@ function toSiteSummary(row: {
   title: string;
   slug: string | null;
   draft: unknown;
-  published: unknown;
   publishedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }): SiteSummary {
   const doc = normalizeStoredSite(row.draft);
-  const isPublished = row.published !== null && row.publishedAt !== null && Boolean(row.slug);
+  const isPublished = row.publishedAt !== null && Boolean(row.slug);
   return {
     id: row.id,
     orgId: row.orgId,
@@ -242,7 +241,6 @@ export async function listUserSites(scope: SiteScope): Promise<SiteSummary[]> {
       title: true,
       slug: true,
       draft: true,
-      published: true,
       publishedAt: true,
       createdAt: true,
       updatedAt: true,
@@ -457,6 +455,7 @@ export async function deleteUserSite(
 export async function checkSlugAvailability(
   rawSlug: string,
   excludeSiteId?: string,
+  scope?: SiteScope,
 ): Promise<SlugAvailabilityResult> {
   const validation = validateSlug(rawSlug);
   if (!validation.ok) {
@@ -469,10 +468,17 @@ export async function checkSlugAvailability(
 
   const existing = await prisma.site.findUnique({
     where: { slug: validation.slug },
-    select: { id: true },
+    select: { id: true, userId: true, orgId: true },
   });
 
-  if (existing && existing.id !== excludeSiteId) {
+  const isOwnedExcludedSite =
+    Boolean(existing && excludeSiteId && existing.id === excludeSiteId) &&
+    (!scope ||
+      (scope.orgId
+        ? existing?.orgId === scope.orgId
+        : existing?.userId === scope.userId && existing?.orgId === null));
+
+  if (existing && !isOwnedExcludedSite) {
     return {
       available: false,
       slug: validation.slug,

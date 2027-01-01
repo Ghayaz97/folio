@@ -2,13 +2,15 @@ import { auth } from "@clerk/nextjs/server";
 import { getGeminiApiKey } from "@/lib/ai/client";
 import { runSiteEdit } from "@/lib/ai/edit-site";
 import type { EditSelectionTarget } from "@/lib/ai/types";
-import { consumeAiEdit, resolvePlanFromHas } from "@/lib/billing";
+import { consumeAiEdit, refundAiEdit, resolvePlanFromHas } from "@/lib/billing";
 import { captureServerException } from "@/lib/events.server";
 import type { SiteDocument } from "@/lib/site/types";
 
 export const maxDuration = 60;
 
 const MAX_INSTRUCTION_LENGTH = 4_000;
+const MAX_SELECTION_HTML_LENGTH = 50_000;
+const MAX_SITE_PAYLOAD_CHARS = 500_000;
 
 function isValidSiteDocument(value: unknown): value is SiteDocument {
   if (!value || typeof value !== "object") return false;
@@ -112,6 +114,23 @@ export async function POST(request: Request) {
       : "draft";
   const selection = parseSelection(body.selection);
 
+  if (
+    selection?.kind === "element" &&
+    selection.outerHtml.length > MAX_SELECTION_HTML_LENGTH
+  ) {
+    return Response.json(
+      { error: "Selected element is too large to edit directly." },
+      { status: 400 },
+    );
+  }
+
+  if (JSON.stringify(body.site).length > MAX_SITE_PAYLOAD_CHARS) {
+    return Response.json(
+      { error: "Site document is too large for an AI edit." },
+      { status: 413 },
+    );
+  }
+
   if (!getGeminiApiKey()) {
     return Response.json(
       {
@@ -150,13 +169,21 @@ export async function POST(request: Request) {
       signal: request.signal,
     });
 
+    const noChanges = result.changes.length === 0;
+    if (noChanges) {
+      await refundAiEdit(userId, quota.month);
+    }
+    const finalUsed = noChanges ? Math.max(0, quota.used - 1) : quota.used;
+    const finalRemaining = Math.max(0, quota.limit - finalUsed);
+
     return Response.json({
       ...result,
-      creditsRemaining: quota.remaining,
-      creditsUsed: quota.used,
+      creditsRemaining: finalRemaining,
+      creditsUsed: finalUsed,
       creditsLimit: quota.limit,
     });
   } catch (error) {
+    await refundAiEdit(userId, quota.month);
     if (error instanceof Error && error.name === "AbortError") {
       return new Response(null, { status: 499 });
     }
@@ -166,10 +193,12 @@ export async function POST(request: Request) {
       properties: { route: "/api/ai/edit", site_id: siteId },
     });
 
-    const message =
-      error instanceof Error && error.message
-        ? error.message
-        : "Something went wrong while applying your edit. Please try again.";
-    return Response.json({ error: message }, { status: 500 });
+    return Response.json(
+      {
+        error:
+          "Something went wrong while applying your edit. Please try again.",
+      },
+      { status: 500 },
+    );
   }
 }

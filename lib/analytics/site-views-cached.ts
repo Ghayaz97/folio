@@ -8,6 +8,9 @@ import {
 /**
  * Cached server-only lookup of published-site views and top sources (7-day
  * window for Free users, full history for Pro users).
+ *
+ * Throws on transient query errors so `"use cache"` never caches broken error
+ * states for 5–10 minutes; callers catch and render an error fallback.
  */
 export async function getCachedSiteViews(
   sortedSiteIds: readonly string[],
@@ -20,5 +23,9 @@ export async function getCachedSiteViews(
     expire: 600, // 10 minutes
   });
 
-  return querySiteViews(sortedSiteIds, window);
+  const result = await querySiteViews(sortedSiteIds, window);
+  if (result.status === "error") {
+    throw new Error("PostHog site views query failed");
+  }
+  return result;
 }

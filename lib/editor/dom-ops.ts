@@ -166,16 +166,31 @@ export function isHiddenElementClassList(className: string): boolean {
  * Normalizes a user-entered link value (e.g. `github.com/maya`,
  * `maya@okafor.dev`, `#work`, `https://example.com`) into a valid href string.
  */
+const inertDocCache = new WeakMap<Document, Document>();
+
+/**
+ * Parses an HTML fragment inside an inert Document (no browsing context),
+ * preventing inline event handlers or eager image/resource fetches from
+ * executing in the active app document while manipulating editor HTML.
+ */
+function parseInertFragment(doc: Document, html: string): HTMLDivElement {
+  let inert = inertDocCache.get(doc);
+  if (!inert) {
+    inert =
+      typeof doc.implementation?.createHTMLDocument === "function"
+        ? doc.implementation.createHTMLDocument("")
+        : doc;
+    inertDocCache.set(doc, inert);
+  }
+  const wrapper = inert.createElement("div");
+  wrapper.innerHTML = html;
+  return wrapper;
+}
+
 export function normalizeUserHref(raw: string): string {
   const trimmed = raw.trim();
   if (!trimmed) return "";
-  if (
-    trimmed.startsWith("#") ||
-    trimmed.startsWith("https://") ||
-    trimmed.startsWith("http://") ||
-    trimmed.startsWith("mailto:") ||
-    trimmed.startsWith("tel:")
-  ) {
+  if (/^(?:https?:\/\/|mailto:|tel:|#)/i.test(trimmed)) {
     return trimmed;
   }
   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
@@ -433,8 +448,7 @@ export function mutateSectionHtml(
   elementPath: string,
   mutate: (el: Element) => void,
 ): string | null {
-  const wrapper = doc.createElement("div");
-  wrapper.innerHTML = sectionHtml;
+  const wrapper = parseInertFragment(doc, sectionHtml);
   const target = resolveElementPath(wrapper, elementPath);
   if (!target || target === wrapper) return null;
   mutate(target);
@@ -451,8 +465,7 @@ export function inspectElementInSectionHtml(
   sectionHtml: string,
   elementPath: string,
 ): { label: string; outerHtml: string } | null {
-  const wrapper = doc.createElement("div");
-  wrapper.innerHTML = sectionHtml;
+  const wrapper = parseInertFragment(doc, sectionHtml);
   const target = resolveElementPath(wrapper, elementPath);
   if (!target || target === wrapper) return null;
   cleanEditorArtifacts(target);
@@ -472,12 +485,11 @@ export function replaceElementInSectionHtml(
   elementPath: string,
   replacementHtml: string,
 ): string | null {
-  const wrapper = doc.createElement("div");
-  wrapper.innerHTML = sectionHtml;
+  const wrapper = parseInertFragment(doc, sectionHtml);
   const target = resolveElementPath(wrapper, elementPath);
   if (!target || target === wrapper) return null;
 
-  const template = doc.createElement("template");
+  const template = wrapper.ownerDocument.createElement("template");
   template.innerHTML = replacementHtml.trim();
   if (template.content.childNodes.length === 0) {
     return null;
@@ -506,8 +518,7 @@ export function findImagesInSectionHtml(
   sectionName: string,
   sectionHtml: string,
 ): SiteImageInfo[] {
-  const wrapper = doc.createElement("div");
-  wrapper.innerHTML = sectionHtml;
+  const wrapper = parseInertFragment(doc, sectionHtml);
   const results: SiteImageInfo[] = [];
 
   for (const img of Array.from(wrapper.querySelectorAll("img"))) {
@@ -540,8 +551,7 @@ export function insertProfilePhotoIntoSectionHtml(
   src: string,
   alt: string,
 ): string {
-  const wrapper = doc.createElement("div");
-  wrapper.innerHTML = sectionHtml;
+  const wrapper = parseInertFragment(doc, sectionHtml);
 
   const figure = doc.createElement("div");
   figure.setAttribute("class", "mb-6 flex items-center");
@@ -578,15 +588,15 @@ export function insertProjectImageIntoSectionHtml(
   src: string,
   alt: string,
 ): string {
-  const wrapper = doc.createElement("div");
-  wrapper.innerHTML = sectionHtml;
+  const wrapper = parseInertFragment(doc, sectionHtml);
+  const inertDoc = wrapper.ownerDocument;
 
-  const imgBox = doc.createElement("div");
+  const imgBox = inertDoc.createElement("div");
   imgBox.setAttribute(
     "class",
     "mb-4 aspect-[16/10] w-full overflow-hidden rounded-2xl border border-line bg-bg",
   );
-  const img = doc.createElement("img");
+  const img = inertDoc.createElement("img");
   img.setAttribute("src", src);
   img.setAttribute("alt", alt || "Project image");
   img.setAttribute("class", "h-full w-full object-cover");
@@ -620,8 +630,7 @@ export function findHiddenElementsInHtml(
   sectionName: string,
   sectionHtml: string,
 ): HiddenElementInfo[] {
-  const wrapper = doc.createElement("div");
-  wrapper.innerHTML = sectionHtml;
+  const wrapper = parseInertFragment(doc, sectionHtml);
   const results: HiddenElementInfo[] = [];
 
   for (const el of Array.from(wrapper.querySelectorAll("*"))) {

@@ -22,6 +22,19 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   serverExternalPackages: ["tailwindcss"],
+  async headers() {
+    return [
+      {
+        // Baseline security headers for app routes (published `/s/:slug` sets its own strict CSP).
+        source: "/((?!s/).*)",
+        headers: [
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        ],
+      },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

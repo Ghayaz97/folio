@@ -7,9 +7,16 @@ type RouteContext = {
 };
 
 export async function PATCH(request: Request, context: RouteContext) {
-  const { isAuthenticated, userId, orgId } = await auth();
+  const { isAuthenticated, userId, orgId, has } = await auth();
   if (!isAuthenticated || !userId) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  if (orgId && !has({ role: "org:admin" })) {
+    return Response.json(
+      { error: "Only team admins can change team site settings." },
+      { status: 403 },
+    );
   }
 
   const { id } = await context.params;

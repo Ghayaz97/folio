@@ -15,9 +15,25 @@ export default async function DashboardPage() {
   const canManageSite = !activeOrgId || has({ role: "org:admin" });
   const plan = resolvePlanFromHas(has);
 
-  const [user, sites, aiUsage, activeOrgName] = await Promise.all([
+  const viewsWindow = plan === "pro" ? ("all" as const) : ("7d" as const);
+  const sitesPromise = listUserSites({ userId, orgId: activeOrgId });
+  const siteViewsPromise = sitesPromise.then((loadedSites) => {
+    const publishedSiteIds = loadedSites
+      .filter((site) => site.isPublished)
+      .map((site) => site.id)
+      .sort();
+    return getCachedSiteViews(publishedSiteIds, viewsWindow).catch(() => ({
+      status: "error" as const,
+      window: viewsWindow,
+      windowDays: viewsWindow === "7d" ? (7 as const) : null,
+      bySiteId: {},
+    }));
+  });
+
+  const [user, sites, siteViews, aiUsage, activeOrgName] = await Promise.all([
     currentUser(),
-    listUserSites({ userId, orgId: activeOrgId }),
+    sitesPromise,
+    siteViewsPromise,
     getAiEditUsage(userId, plan),
     activeOrgId
       ? clerkClient()
@@ -30,12 +46,6 @@ export default async function DashboardPage() {
           .catch(() => null)
       : Promise.resolve(null),
   ]);
-
-  const sortedSiteIds = sites.map((site) => site.id).sort();
-  const siteViews = await getCachedSiteViews(
-    sortedSiteIds,
-    plan === "pro" ? "all" : "7d",
-  );
 
   const firstName = user?.firstName ?? null;
   const email = user?.primaryEmailAddress?.emailAddress ?? null;

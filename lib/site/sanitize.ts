@@ -148,8 +148,8 @@ const HEX_3_RE = /^#[0-9a-fA-F]{3}$/;
 const BCP47_LANG_RE = /^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8}){0,2}$/;
 
 const DANGEROUS_CLASS_RE =
-  /(?:url\s*\(|expression\s*\(|@import|javascript:|vbscript:|behavior:|-moz-binding|<\/style)/i;
-const FORBIDDEN_CLASS_CHARS_RE = /[<>;"`]/;
+  /(?:url\s*\(|(?:(?:-webkit-)?image-set)\s*\(|expression\s*\(|@import|javascript:|vbscript:|behavior:|-moz-binding|<\/style)/i;
+const FORBIDDEN_CLASS_CHARS_RE = /[<>;"`\\]/;
 
 /**
  * UTF-8 byte length that works on the server and in the browser (the editor
@@ -584,11 +584,15 @@ export function cleanSection(
   fallbackId = "section",
   options?: SanitizeOptions,
 ): SiteSection {
+  const safeInput =
+    input && typeof input === "object" ? input : { name: "Section", html: "" };
   const name =
-    cleanPlainText(input.name, SITE_LIMITS.maxSectionNameLength) || "Section";
-  const id = cleanSectionId(input.id ?? name, fallbackId);
-  const html = cleanSectionHtml(input.html, options);
-  const visible = typeof input.visible === "boolean" ? input.visible : true;
+    cleanPlainText(safeInput.name, SITE_LIMITS.maxSectionNameLength) ||
+    "Section";
+  const id = cleanSectionId(safeInput.id ?? name, fallbackId);
+  const html = cleanSectionHtml(safeInput.html, options);
+  const visible =
+    typeof safeInput.visible === "boolean" ? safeInput.visible : true;
 
   return { id, name, html, visible };
 }
@@ -603,10 +607,18 @@ export function makeUniqueSectionId(
   }
 
   let suffix = 2;
-  while (existingIds.has(`${base}-${suffix}`)) {
+  const buildCandidate = (n: number) => {
+    const tail = `-${n}`;
+    const trimmedBase = base.slice(
+      0,
+      Math.max(1, SITE_LIMITS.maxSectionIdLength - tail.length),
+    );
+    return `${trimmedBase}${tail}`;
+  };
+  while (existingIds.has(buildCandidate(suffix))) {
     suffix += 1;
   }
-  return `${base}-${suffix}`;
+  return buildCandidate(suffix);
 }
 
 /**
