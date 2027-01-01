@@ -1,28 +1,28 @@
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { compile } from "tailwindcss";
-import { getFontStack, onAccent, type SiteTheme } from "./types";
+import {
+  createSiteCssCompiler,
+  type SiteCssCompiler,
+} from "./tailwind-core";
+import type { SiteTheme } from "./types";
 
-type TailwindCompiler = Awaited<ReturnType<typeof compile>>;
+export {
+  FOLIO_THEME_INLINE_CSS,
+  buildThemeCss,
+  buildThemeVariablesCss,
+  createSiteCssCompiler,
+  extractClassCandidates,
+  type SiteCssCompiler,
+} from "./tailwind-core";
 
-const FOLIO_THEME_INLINE_CSS = `
-@theme inline {
-  --color-bg: var(--bg);
-  --color-surface: var(--surface);
-  --color-fg: var(--fg);
-  --color-muted: var(--muted);
-  --color-line: var(--line);
-  --color-accent: var(--accent);
-  --color-on-accent: var(--on-accent);
-  --font-display: var(--font-display);
-  --font-body: var(--font-body);
-}
-`;
+let compilerPromise: Promise<SiteCssCompiler> | null = null;
 
-let compilerPromise: Promise<TailwindCompiler> | null = null;
-
-async function readTailwindBaseCss(): Promise<string> {
+/**
+ * Reads Tailwind's self-contained `index.css` (theme + preflight + utilities
+ * layer). Server-only; the editor page passes the result to the browser.
+ */
+export async function readTailwindBaseCss(): Promise<string> {
   const candidates: string[] = [];
 
   try {
@@ -53,94 +53,16 @@ async function readTailwindBaseCss(): Promise<string> {
   );
 }
 
-function getCompiler(): Promise<TailwindCompiler> {
+function getCompiler(): Promise<SiteCssCompiler> {
   if (!compilerPromise) {
-    compilerPromise = (async () => {
-      const baseCss = await readTailwindBaseCss();
-      return compile(`${baseCss}\n${FOLIO_THEME_INLINE_CSS}`);
-    })().catch((error) => {
-      compilerPromise = null;
-      throw error;
-    });
+    compilerPromise = readTailwindBaseCss()
+      .then(createSiteCssCompiler)
+      .catch((error) => {
+        compilerPromise = null;
+        throw error;
+      });
   }
   return compilerPromise;
-}
-
-const CLASS_ATTR_RE = /\bclass\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
-
-/**
- * Extracts unique Tailwind utility class candidates from sanitized HTML.
- */
-export function extractClassCandidates(html: string): string[] {
-  const candidates = new Set<string>();
-  CLASS_ATTR_RE.lastIndex = 0;
-
-  let match: RegExpExecArray | null;
-  while ((match = CLASS_ATTR_RE.exec(html)) !== null) {
-    const raw = match[1] ?? match[2] ?? "";
-    for (const token of raw.split(/\s+/)) {
-      if (token) {
-        candidates.add(token);
-      }
-    }
-  }
-
-  return Array.from(candidates);
-}
-
-/**
- * Generates `:root` CSS custom properties and layered base rules for a site's
- * validated theme tokens.
- */
-export function buildThemeCss(theme: SiteTheme): string {
-  const contrast = onAccent(theme.accent);
-  const displayStack = getFontStack(theme.displayFont);
-  const bodyStack = getFontStack(theme.bodyFont);
-
-  return `:root {
-  --bg: ${theme.bg};
-  --surface: ${theme.surface};
-  --fg: ${theme.fg};
-  --muted: ${theme.muted};
-  --line: ${theme.line};
-  --accent: ${theme.accent};
-  --on-accent: ${contrast};
-  --font-display: ${displayStack};
-  --font-body: ${bodyStack};
-}
-
-@layer base {
-  html {
-    scroll-behavior: smooth;
-  }
-
-  body {
-    background-color: var(--bg);
-    color: var(--fg);
-    font-family: var(--font-body);
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
-  }
-
-  :focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 3px;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-    }
-  }
-}`;
 }
 
 /**
@@ -152,9 +74,5 @@ export async function compileSiteCss(
   html: string,
 ): Promise<string> {
   const compiler = await getCompiler();
-  const candidates = extractClassCandidates(html);
-  const tailwindCss = compiler.build(candidates);
-  const themeCss = buildThemeCss(theme);
-
-  return `${tailwindCss}\n${themeCss}`;
+  return compiler.build(theme, html);
 }

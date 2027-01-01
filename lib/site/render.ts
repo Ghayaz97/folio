@@ -1,3 +1,4 @@
+import { BODY_CLASS, bodyMarkup, escapeHtml } from "./markup";
 import { cleanSite, type SanitizeOptions } from "./sanitize";
 import { compileSiteCss } from "./tailwind";
 import {
@@ -15,23 +16,14 @@ export type RenderSiteOptions = {
    * the lightweight published-site view counter in a later step).
    */
   bodyEndHtml?: string;
+  /**
+   * Optional plan-enforced override for whether the "Made with Folio" badge is
+   * rendered. When omitted, falls back to `site.page.showBadge`.
+   */
+  showBadge?: boolean;
 };
 
-const BODY_CLASS =
-  "bg-bg text-fg font-body antialiased selection:bg-accent selection:text-on-accent";
-
-const BADGE_HTML = `<footer class="border-t border-line py-8 px-6 text-center text-xs text-muted">
-  <span>Made with <a href="https://folio.site" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4 hover:text-fg transition-colors">Folio</a></span>
-</footer>`;
-
-export function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
+export { escapeHtml };
 
 function escapeStyleContent(css: string): string {
   return css.replace(/<\/style/gi, "<\\/style");
@@ -79,21 +71,14 @@ export async function renderSitePage(
   options?: RenderSiteOptions,
 ): Promise<RenderedSite> {
   const cleaned = cleanSite(site, options?.sanitize);
-  const visibleSections = cleaned.sections.filter((section) => section.visible);
-
-  const sectionsMarkup = visibleSections
-    .map(
-      (section) =>
-        `<section id="${escapeHtml(section.id)}" data-section-id="${escapeHtml(
-          section.id,
-        )}" data-section-name="${escapeHtml(section.name)}">\n${section.html}\n</section>`,
-    )
-    .join("\n");
-
-  const mainMarkup = `<main class="min-h-screen">\n${sectionsMarkup}\n</main>`;
-  const bodyHtml = cleaned.page.showBadge
-    ? `${mainMarkup}\n${BADGE_HTML}`
-    : mainMarkup;
+  const effectiveSite =
+    options?.showBadge !== undefined
+      ? {
+          ...cleaned,
+          page: { ...cleaned.page, showBadge: options.showBadge },
+        }
+      : cleaned;
+  const bodyHtml = bodyMarkup(effectiveSite);
 
   const css = await compileSiteCss(
     cleaned.theme,
@@ -129,6 +114,21 @@ export async function renderSitePage(
   if (cleaned.page.ogImage) {
     metaLines.push(
       `<meta property="og:image" content="${escapeHtml(cleaned.page.ogImage)}">`,
+    );
+  }
+
+  metaLines.push(
+    `<meta name="twitter:card" content="${cleaned.page.ogImage ? "summary_large_image" : "summary"}">`,
+  );
+  metaLines.push(`<meta name="twitter:title" content="${title}">`);
+  if (cleaned.page.description) {
+    metaLines.push(
+      `<meta name="twitter:description" content="${description}">`,
+    );
+  }
+  if (cleaned.page.ogImage) {
+    metaLines.push(
+      `<meta name="twitter:image" content="${escapeHtml(cleaned.page.ogImage)}">`,
     );
   }
 

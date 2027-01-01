@@ -88,6 +88,23 @@ export function getFontStylesheetUrl(name: SiteFontName): string {
   return `https://fonts.googleapis.com/css2?family=${family}:wght@${def.weights.join(";")}&display=swap`;
 }
 
+/**
+ * How rounded the site's corners are. Every `rounded-*` utility (except
+ * `rounded-full` and `rounded-none`) is scaled by the matching factor, so one
+ * theme setting softens or sharpens the whole page without rewriting HTML.
+ */
+export type CornerStyle = "sharp" | "soft" | "round";
+
+export const CORNER_SCALE: Record<CornerStyle, number> = {
+  sharp: 0,
+  soft: 1,
+  round: 1.6,
+};
+
+export function isCornerStyle(value: unknown): value is CornerStyle {
+  return value === "sharp" || value === "soft" || value === "round";
+}
+
 export type SiteTheme = {
   bg: string;
   surface: string;
@@ -97,6 +114,7 @@ export type SiteTheme = {
   accent: string;
   displayFont: SiteFontName;
   bodyFont: SiteFontName;
+  corners: CornerStyle;
 };
 
 export type ThemePresetId = "paper" | "grid" | "studio";
@@ -111,6 +129,7 @@ export const THEME_PRESETS: Record<ThemePresetId, SiteTheme> = {
     accent: "#F2542D",
     displayFont: "Fraunces",
     bodyFont: "Inter",
+    corners: "soft",
   },
   grid: {
     bg: "#EEEDE9",
@@ -121,6 +140,7 @@ export const THEME_PRESETS: Record<ThemePresetId, SiteTheme> = {
     accent: "#3047F0",
     displayFont: "Geist",
     bodyFont: "Geist",
+    corners: "soft",
   },
   studio: {
     bg: "#0C0C0D",
@@ -131,6 +151,7 @@ export const THEME_PRESETS: Record<ThemePresetId, SiteTheme> = {
     accent: "#D6F76B",
     displayFont: "Syne",
     bodyFont: "Manrope",
+    corners: "soft",
   },
 };
 

@@ -4,6 +4,7 @@ import {
   DEFAULT_THEME,
   SITE_LIMITS,
   SiteMutationError,
+  isCornerStyle,
   isSiteFontName,
   type NewSectionInput,
   type SiteDocument,
@@ -14,13 +15,16 @@ import {
 
 export type SanitizeOptions = {
   /**
-   * Extra image hostnames permitted alongside Vercel Blob (`*.public.blob.vercel-storage.com`).
-   * Entries may be exact hostnames (e.g. `cdn.folio.site`) or wildcard subdomains (`*.example.com`).
+   * Expected Vercel Blob store hostname (e.g. `<store-id>.public.blob.vercel-storage.com`).
+   * Defaults to the store configured via `NEXT_PUBLIC_BLOB_HOST` or `BLOB_READ_WRITE_TOKEN`.
    */
-  allowedImageHosts?: readonly string[];
+  blobStoreHost?: string;
 };
 
 const VERCEL_BLOB_HOST_RE = /^[a-z0-9-]+\.public\.blob\.vercel-storage\.com$/;
+const BLOB_TOKEN_STORE_RE = /^vercel_blob_rw_([a-z0-9]+)_/i;
+const APP_TEMPLATE_IMAGE_PATH_RE =
+  /^\/templates\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.(?:jpg|jpeg|png|webp|avif)$/i;
 
 const ALLOWED_TAGS: string[] = [
   "div",
@@ -147,29 +151,43 @@ const DANGEROUS_CLASS_RE =
   /(?:url\s*\(|expression\s*\(|@import|javascript:|vbscript:|behavior:|-moz-binding|<\/style)/i;
 const FORBIDDEN_CLASS_CHARS_RE = /[<>;"`]/;
 
-function getEnvAllowedImageHosts(): string[] {
-  const raw = process.env.FOLIO_ALLOWED_IMAGE_HOSTS;
-  if (!raw) return [];
-  return raw
-    .split(",")
-    .map((item) => item.trim().toLowerCase())
-    .filter(Boolean);
+/**
+ * UTF-8 byte length that works on the server and in the browser (the editor
+ * runs these same functions client-side, where `Buffer` doesn't exist).
+ */
+const utf8Encoder = new TextEncoder();
+function utf8ByteLength(value: string): number {
+  return utf8Encoder.encode(value).length;
 }
 
-function matchesHostRule(hostname: string, rule: string): boolean {
-  const normalizedRule = rule.trim().toLowerCase();
-  if (!normalizedRule) return false;
-
-  if (normalizedRule.startsWith("*.")) {
-    const suffix = normalizedRule.slice(1); // `.example.com`
-    return (
-      hostname.endsWith(suffix) &&
-      hostname.length > suffix.length &&
-      !hostname.slice(0, -suffix.length).includes(".")
-    );
+/**
+ * Resolves our app's configured Vercel Blob public hostname from options or
+ * environment variables (`NEXT_PUBLIC_BLOB_HOST` or `BLOB_READ_WRITE_TOKEN`).
+ */
+export function getConfiguredBlobStoreHost(
+  options?: SanitizeOptions,
+): string | null {
+  const fromOption = options?.blobStoreHost?.trim().toLowerCase();
+  if (fromOption && VERCEL_BLOB_HOST_RE.test(fromOption)) {
+    return fromOption;
   }
 
-  return hostname === normalizedRule;
+  if (typeof process !== "undefined") {
+    const publicHost = process.env.NEXT_PUBLIC_BLOB_HOST?.trim().toLowerCase();
+    if (publicHost && VERCEL_BLOB_HOST_RE.test(publicHost)) {
+      return publicHost;
+    }
+
+    const token = process.env.BLOB_READ_WRITE_TOKEN?.trim();
+    if (token) {
+      const match = BLOB_TOKEN_STORE_RE.exec(token);
+      if (match?.[1]) {
+        return `${match[1].toLowerCase()}.public.blob.vercel-storage.com`;
+      }
+    }
+  }
+
+  return null;
 }
 
 /**
@@ -216,8 +234,9 @@ export function isSafeHref(raw: string | undefined | null): boolean {
 }
 
 /**
- * Returns `true` only for HTTPS images hosted on our own Vercel Blob storage
- * (`*.public.blob.vercel-storage.com`) or explicitly allowlisted hosts.
+ * Returns `true` only for app-hosted template images (`/templates/...`) or
+ * HTTPS images hosted on our own Vercel Blob store. No other image host is
+ * permitted.
  */
 export function isSafeImageUrl(
   raw: string | undefined | null,
@@ -229,25 +248,26 @@ export function isSafeImageUrl(
     return false;
   }
 
+  if (APP_TEMPLATE_IMAGE_PATH_RE.test(cleaned)) {
+    return true;
+  }
+
   try {
     const parsed = new URL(cleaned);
     if (parsed.protocol !== "https:") {
       return false;
     }
-    if (parsed.username || parsed.password) {
+    if (parsed.username || parsed.password || parsed.port) {
       return false;
     }
 
     const host = parsed.hostname.toLowerCase();
-    if (VERCEL_BLOB_HOST_RE.test(host)) {
-      return true;
+    const configuredBlobHost = getConfiguredBlobStoreHost(options);
+    if (configuredBlobHost) {
+      return host === configuredBlobHost;
     }
 
-    const extraHosts = [
-      ...getEnvAllowedImageHosts(),
-      ...(options?.allowedImageHosts ?? []),
-    ];
-    return extraHosts.some((rule) => matchesHostRule(host, rule));
+    return VERCEL_BLOB_HOST_RE.test(host);
   } catch {
     return false;
   }
@@ -356,6 +376,11 @@ export function cleanTheme(
       typeof src.bodyFont === "string" && isSiteFontName(src.bodyFont)
         ? src.bodyFont
         : fallback.bodyFont,
+    corners: isCornerStyle(src.corners)
+      ? src.corners
+      : isCornerStyle(fallback.corners)
+        ? fallback.corners
+        : "soft",
   };
 }
 
@@ -414,7 +439,7 @@ export function cleanSectionHtml(
 ): string {
   if (typeof rawHtml !== "string") return "";
 
-  if (Buffer.byteLength(rawHtml, "utf8") > SITE_LIMITS.maxRawSectionHtmlBytes) {
+  if (utf8ByteLength(rawHtml) > SITE_LIMITS.maxRawSectionHtmlBytes) {
     throw new SiteMutationError(
       "SECTION_HTML_TOO_LARGE",
       `Section HTML exceeds maximum input size of ${SITE_LIMITS.maxRawSectionHtmlBytes} bytes.`,
@@ -544,7 +569,7 @@ export function cleanSectionHtml(
     },
   }).trim();
 
-  if (Buffer.byteLength(cleaned, "utf8") > SITE_LIMITS.maxSectionHtmlBytes) {
+  if (utf8ByteLength(cleaned) > SITE_LIMITS.maxSectionHtmlBytes) {
     throw new SiteMutationError(
       "SECTION_HTML_TOO_LARGE",
       `Sanitized section HTML exceeds maximum size of ${SITE_LIMITS.maxSectionHtmlBytes} bytes.`,

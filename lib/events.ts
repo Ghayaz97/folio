@@ -12,6 +12,29 @@ export type TemplateId = "portfolio" | "landing" | "link";
 export type PlanId = "free" | "pro";
 export type ModelVariant = "fast" | "strong";
 
+/** What a single hand edit in the editor changed. */
+export type HandEditKind =
+  | "text"
+  | "text_style"
+  | "link"
+  | "image"
+  | "element_hide"
+  | "element_show"
+  | "section_move"
+  | "section_hide"
+  | "section_show"
+  | "section_duplicate"
+  | "section_delete"
+  | "theme_accent"
+  | "theme_fonts"
+  | "theme_corners"
+  | "theme_mode"
+  | "undo";
+
+export type AiEditKind = "ai_chat";
+
+export type SiteEditKind = HandEditKind | AiEditKind;
+
 export type EventMap = {
   // Funnel: prompt_submitted -> signed_up -> site_generated -> site_edited -> site_published
   prompt_submitted: {
@@ -31,17 +54,20 @@ export type EventMap = {
     input_type: "prompt" | "resume";
     section_count: number;
     duration_ms: number;
+    is_team_site: boolean;
     experiment_variant?: ModelVariant;
   };
   site_edited: {
     site_id: string;
     edit_type: "hand" | "ai";
+    edit_kind: SiteEditKind;
     section_count: number;
   };
   site_published: {
     site_id: string;
     is_first_publish: boolean;
     plan: PlanId;
+    is_team_site: boolean;
   };
 
   // Also tracked
@@ -67,7 +93,7 @@ export type EventMap = {
   checkout_started: {
     plan: PlanId;
     interval: "monthly";
-    source: "paywall" | "settings";
+    source: "paywall" | "settings" | "pricing";
   };
   subscription_started: {
     plan: PlanId;

@@ -16,8 +16,7 @@ if (isPublishedSite) {
     defaults: "2026-08-30",
     // Enables capturing unhandled exceptions via Error Tracking
     capture_exceptions: true,
-    // Turn on debug in development mode
-    debug: process.env.NODE_ENV === "development",
+    debug: false,
   });
   // Tag every browser event (including autocapture and exceptions) with base properties.
   posthog.register(getBaseProperties());

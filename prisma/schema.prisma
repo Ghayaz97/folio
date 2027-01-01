@@ -1,0 +1,45 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Site {
+  id          String        @id @default(cuid())
+  userId      String
+  orgId       String?
+  title       String
+  slug        String?       @unique
+  draft       Json
+  published   Json?
+  publishedAt DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  versions    SiteVersion[]
+
+  @@index([userId, orgId, updatedAt])
+  @@index([orgId, updatedAt])
+}
+
+model SiteVersion {
+  id        String   @id @default(cuid())
+  siteId    String
+  site      Site     @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  snapshot  Json
+  createdAt DateTime @default(now())
+
+  @@index([siteId, createdAt])
+}
+
+model AiEditUsage {
+  userId    String
+  month     String
+  count     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@id([userId, month])
+}

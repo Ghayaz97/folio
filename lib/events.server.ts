@@ -6,9 +6,33 @@ import {
 } from "./events";
 
 let posthogServer: PostHog | null = null;
+let posthogViewsServer: PostHog | null = null;
 let hasWarnedMissingToken = false;
 
-function getPostHogServerClient(): PostHog | null {
+function getPostHogViewsServerClient(): PostHog | null {
+  const viewsToken = process.env.POSTHOG_VIEWS_PROJECT_TOKEN?.trim();
+  if (!viewsToken) {
+    return getPostHogServerClient();
+  }
+
+  if (!posthogViewsServer) {
+    posthogViewsServer = new PostHog(viewsToken, {
+      host:
+        process.env.POSTHOG_VIEWS_HOST?.trim() ||
+        process.env.NEXT_PUBLIC_POSTHOG_HOST?.trim() ||
+        "https://us.i.posthog.com",
+      flushAt: 1,
+      flushInterval: 0,
+      requestTimeout: 2000,
+      fetchRetryCount: 0,
+      enableExceptionAutocapture: false,
+    });
+  }
+
+  return posthogViewsServer;
+}
+
+export function getPostHogServerClient(): PostHog | null {
   const token = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN?.trim();
   if (!token) {
     if (!hasWarnedMissingToken && process.env.NODE_ENV !== "production") {
@@ -70,6 +94,38 @@ export async function captureServerEvent<K extends EventName>(
       event,
       properties: {
         ...properties,
+        ...getBaseProperties(options.simulated),
+      },
+    });
+    await posthog.flush().catch(() => {});
+  } catch {
+    // Analytics must never fail or stall the app's own work.
+  }
+}
+
+/**
+ * Sends a published-site view event to PostHog without creating a person
+ * profile (`$process_person_profile: false`). Uses the dedicated views PostHog
+ * project when `POSTHOG_VIEWS_PROJECT_TOKEN` is configured, falling back to
+ * the primary project token otherwise.
+ */
+export async function captureSiteViewEvent(
+  properties: EventPayload<"site_viewed">,
+  options: ServerCaptureOptions = {}
+): Promise<void> {
+  const posthog = getPostHogViewsServerClient();
+  if (!posthog) {
+    return;
+  }
+
+  try {
+    posthog.capture({
+      distinctId: options.distinctId || `viewer:${properties.slug}`,
+      event: "site_viewed",
+      properties: {
+        ...properties,
+        utm_source: properties.source,
+        $process_person_profile: false,
         ...getBaseProperties(options.simulated),
       },
     });

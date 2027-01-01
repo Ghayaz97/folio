@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vespera 01 — Solid Brass Mechanical Focus Timer by Alder &amp; Gear</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    .font-display {
+      font-family: "Fraunces", Georgia, serif;
+    }
+    .font-sans-body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .font-mono-tech {
+      font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    ::selection {
+      background-color: #264635;
+      color: #F6F2EA;
+    }
+    details > summary {
+      list-style: none;
+    }
+    details > summary::-webkit-details-marker {
+      display: none;
+    }
+    details[open] .faq-icon {
+      transform: rotate(45deg);
+    }
+    .faq-icon {
+      transition: transform 0.2s ease;
+    }
+  </style>
+</head>
+<body id="top" class="bg-[#F6F2EA] text-[#1E1B18] font-sans-body antialiased overflow-x-hidden">
+
+  <!-- 1. Batch Announcement Bar -->
+  <div class="bg-[#264635] text-[#F6F2EA] border-b border-[#1c3528]">
+    <div class="max-w-[1320px] mx-auto px-4 sm:px-6 py-2 text-center font-mono-tech text-[11px] sm:text-[12px] tracking-[0.06em]">
+      BATCH 014 SHIPS MAY 18 FROM PORTLAND, OR &middot; 34 OF 120 UNITS REMAINING
+    </div>
+  </div>
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-50 bg-[#F6F2EA]/95 backdrop-blur-sm border-b border-[#DED6C8]">
+    <div class="max-w-[1320px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <a href="#top" class="font-mono-tech text-[12px] sm:text-[13px] font-medium tracking-[0.18em] uppercase text-[#1E1B18] hover:text-[#264635] transition-colors shrink-0">
+        ALDER &amp; GEAR
+      </a>
+
+      <nav aria-label="Primary" class="order-3 w-full md:order-2 md:w-auto flex items-center justify-between md:justify-center gap-3 sm:gap-6 border-t border-[#DED6C8] pt-2 md:border-t-0 md:pt-0">
+        <a href="#story" class="text-[13px] text-[#655D54] hover:text-[#1E1B18] transition-colors">Story</a>
+        <a href="#specs" class="text-[13px] text-[#655D54] hover:text-[#1E1B18] transition-colors">Specs</a>
+        <a href="#editions" class="text-[13px] text-[#655D54] hover:text-[#1E1B18] transition-colors">Editions</a>
+        <a href="#reviews" class="text-[13px] text-[#655D54] hover:text-[#1E1B18] transition-colors">Reviews</a>
+        <a href="#faq" class="text-[13px] text-[#655D54] hover:text-[#1E1B18] transition-colors">FAQ</a>
+      </nav>
+
+      <a href="#editions" class="order-2 md:order-3 inline-flex items-center justify-center bg-[#264635] text-[#FFFDF9] font-medium text-[12px] sm:text-[13px] px-4 py-2 rounded-[2px] hover:bg-[#1e382a] transition-colors shrink-0">
+        Order &mdash; $148
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- 2. Hero Section (#top) -->
+    <section class="max-w-[1320px] mx-auto px-4 sm:px-6 pt-10 pb-16 md:pt-16 md:pb-24 lg:pt-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <!-- Left Copy (5 columns) -->
+        <div class="lg:col-span-5">
+          <p class="font-mono-tech text-[11px] sm:text-[12px] tracking-[0.14em] uppercase text-[#B58438] mb-5">
+            Vespera 01 &middot; Solid Brass Mechanical Timer
+          </p>
+          <h1 class="font-display font-semibold text-[38px] sm:text-[48px] lg:text-[58px] leading-[1.06] tracking-[-0.02em] text-[#1E1B18]">
+            Sixty minutes of silence, machined from solid brass.
+          </h1>
+          <p class="mt-6 text-[16px] leading-[1.65] text-[#655D54]">
+            Wind the knurled bezel, set your phone in the other room, and work until the single bronze chime rings. No Wi-Fi, no charging cable, no subscription.
+          </p>
+
+          <div class="mt-8 flex flex-wrap items-center gap-4">
+            <a href="#editions" class="inline-flex items-center justify-center bg-[#264635] text-[#FFFDF9] text-[14px] font-medium px-6 py-3.5 rounded-[2px] hover:bg-[#1e382a] transition-colors">
+              Reserve Batch 014 &mdash; $148
+            </a>
+            <a href="#specs" class="inline-flex items-center text-[14px] font-medium text-[#1E1B18] border-b border-[#B58438] pb-0.5 hover:text-[#264635] transition-colors">
+              Inspect the specs &darr;
+            </a>
+          </div>
+
+          <p class="mt-7 pt-5 border-t border-[#DED6C8] font-mono-tech text-[11px] sm:text-[12px] text-[#655D54] tracking-[0.02em]">
+            412 g solid brass &middot; Free US shipping &middot; 10-year guarantee
+          </p>
+        </div>
+
+        <!-- Right Framed Photo (7 columns) -->
+        <div class="lg:col-span-7">
+          <div class="relative border border-[#DED6C8] bg-[#FFFDF9] p-2 sm:p-3">
+            <div class="aspect-[16/11] w-full overflow-hidden bg-[#EFE6D5]">
+              <img
+                src="https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?auto=format&fit=crop&w=1400&q=80"
+                alt="Precision mechanical brass timepiece resting on a warm uncluttered surface in sunlit studio light"
+                class="w-full h-full object-cover object-center contrast-[1.03]"
+              >
+            </div>
+            <div class="mt-2 sm:mt-0 sm:absolute sm:bottom-6 sm:left-6 bg-[#FFFDF9]/95 border border-[#DED6C8] px-3.5 py-2 font-mono-tech text-[11px] tracking-[0.05em] text-[#1E1B18]">
+              74 mm &times; 42 mm &middot; Machined in Portland, OR
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Why Mechanical? / The Story (#story) -->
+    <section id="story" class="border-t border-[#DED6C8] py-16 md:py-24 scroll-mt-20">
+      <div class="max-w-[1320px] mx-auto px-4 sm:px-6">
+        <div class="max-w-2xl mb-12">
+          <p class="font-mono-tech text-[11px] sm:text-[12px] tracking-[0.14em] uppercase text-[#B58438] mb-3">
+            01 / Designed for Deep Work
+          </p>
+          <h2 class="font-display font-semibold text-[32px] sm:text-[42px] leading-[1.12] text-[#1E1B18]">
+            Built for your desk, not a landfill.
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <article class="bg-[#FFFDF9] border border-[#DED6C8] p-7 flex flex-col">
+            <p class="font-mono-tech text-[11px] tracking-[0.1em] uppercase text-[#B58438] mb-4">
+              01 &middot; Leave the phone outside
+            </p>
+            <p class="text-[16px] leading-[1.65] text-[#655D54]">
+              Every time you unlock a phone to set a 45-minute timer, three notifications hijack the session. Vespera 01 does one job and has no screen.
+            </p>
+          </article>
+
+          <article class="bg-[#FFFDF9] border border-[#DED6C8] p-7 flex flex-col">
+            <p class="font-mono-tech text-[11px] tracking-[0.1em] uppercase text-[#B58438] mb-4">
+              02 &middot; Heavy, knurled, unmistakable
+            </p>
+            <p class="text-[16px] leading-[1.65] text-[#655D54]">
+              Turned from a single 74 mm bar of C36000 brass. At 412 grams, it stays planted on your desk when you twist the bezel with one hand.
+            </p>
+          </article>
+
+          <article class="bg-[#FFFDF9] border border-[#DED6C8] p-7 flex flex-col">
+            <p class="font-mono-tech text-[11px] tracking-[0.1em] uppercase text-[#B58438] mb-4">
+              03 &middot; Patinas over a decade
+            </p>
+            <p class="text-[16px] leading-[1.65] text-[#655D54]">
+              Left uncoated on our Raw Brass edition so the surface deepens into a warm, lived-in bronze over 18 months of daily handling.
+            </p>
+          </article>
+        </div>
+
+        <!-- Workshop Strip -->
+        <div class="mt-10 bg-[#FFFDF9] border border-[#DED6C8] grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
+          <div class="lg:col-span-5 aspect-[16/10] lg:aspect-auto bg-[#EFE6D5] overflow-hidden">
+            <img
+              src="https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1400&q=80"
+              alt="Small precision metalworking workshop bench with machined parts and hand tools"
+              class="w-full h-full object-cover"
+            >
+          </div>
+          <div class="lg:col-span-7 p-7 sm:p-10 flex flex-col justify-center">
+            <p class="font-mono-tech text-[11px] tracking-[0.14em] uppercase text-[#264635] mb-3">
+              Central Eastside Workshop &middot; Portland, Oregon
+            </p>
+            <p class="font-display text-[24px] sm:text-[28px] leading-[1.28] text-[#1E1B18]">
+              Three machinists, two Swiss-style lathes, and one hundred twenty timers per batch.
+            </p>
+            <p class="mt-4 text-[16px] leading-[1.65] text-[#655D54]">
+              Alder &amp; Gear operates out of a 1,400-square-foot shop at 1420 SE Water Ave. Every Vespera 01 housing is CNC-turned, hand-deburred, acoustically damped with Portuguese cork, and bench-regulated over a 72-hour run before its serial number is stamped on the baseplate.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Inside the Mechanism (#specs) — Standout Dark Blueprint Section -->
+    <section id="specs" class="bg-[#264635] text-[#F6F2EA] py-16 md:py-24 scroll-mt-20">
+      <div class="max-w-[1320px] mx-auto px-4 sm:px-6">
+        <div class="mb-12 border-b border-[#B58438]/40 pb-6">
+          <p class="font-mono-tech text-[11px] sm:text-[12px] tracking-[0.14em] uppercase text-[#B58438] mb-3">
+            02 / Technical Specification &middot; Rev 4.2
+          </p>
+          <h2 class="font-display font-semibold text-[32px] sm:text-[44px] leading-[1.1] text-[#F6F2EA]">
+            Zero batteries. One hundred forty-two parts.
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+          <!-- Left Macro Photo -->
+          <div class="lg:col-span-5 flex flex-col border border-[#B58438]/40 bg-[#1e382a]">
+            <div class="aspect-[4/3] lg:aspect-auto lg:flex-1 overflow-hidden">
+              <img
+                src="https://images.unsplash.com/photo-1509048191080-d2984bad6ae5?auto=format&fit=crop&w=1400&q=80"
+                alt="Close-up macro photograph of precision mechanical gears, springs, and brass watchmaking escapement"
+                class="w-full h-full object-cover brightness-[0.9] contrast-[1.08]"
+              >
+            </div>
+            <div class="border-t border-[#B58438]/40 px-4 py-3 font-mono-tech text-[11px] tracking-[0.04em] text-[#EFE6D5]">
+              Swiss-pattern spring escapement &middot; &plusmn;1.5 sec over 60 min
+            </div>
+          </div>
+
+          <!-- Right 2x3 Brass-Ruled Spec Matrix -->
+          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 border-t border-l border-[#B58438]/40">
+            <div class="p-6 sm:p-8 border-r border-b border-[#B58438]/40 flex flex-col justify-between">
+              <p class="font-display font-semibold text-[34px] sm:text-[40px] leading-none text-[#F6F2EA]">412 g</p>
+              <p class="mt-4 font-mono-tech text-[12px] text-[#EFE6D5]/80">Total mass (unfilled solid brass)</p>
+            </div>
+            <div class="p-6 sm:p-8 border-r border-b border-[#B58438]/40 flex flex-col justify-between">
+              <p class="font-display font-semibold text-[34px] sm:text-[40px] leading-none text-[#F6F2EA]">74 &times; 42 mm</p>
+              <p class="mt-4 font-mono-tech text-[12px] text-[#EFE6D5]/80">Diameter &times; height, 15&deg; angled face</p>
+            </div>
+            <div class="p-6 sm:p-8 border-r border-b border-[#B58438]/40 flex flex-col justify-between">
+              <p class="font-display font-semibold text-[34px] sm:text-[40px] leading-none text-[#B58438]">C36000</p>
+              <p class="mt-4 font-mono-tech text-[12px] text-[#EFE6D5]/80">Free-machining architectural brass</p>
+            </div>
+            <div class="p-6 sm:p-8 border-r border-b border-[#B58438]/40 flex flex-col justify-between">
+              <p class="font-display font-semibold text-[34px] sm:text-[40px] leading-none text-[#F6F2EA]">48 dB</p>
+              <p class="mt-4 font-mono-tech text-[12px] text-[#EFE6D5]/80">Acoustic-damped soft tick at 30 cm</p>
+            </div>
+            <div class="p-6 sm:p-8 border-r border-b border-[#B58438]/40 flex flex-col justify-between">
+              <p class="font-display font-semibold text-[34px] sm:text-[40px] leading-none text-[#F6F2EA]">1 chime</p>
+              <p class="mt-4 font-mono-tech text-[12px] text-[#EFE6D5]/80">Single phosphor-bronze bell strike</p>
+            </div>
+            <div class="p-6 sm:p-8 border-r border-b border-[#B58438]/40 flex flex-col justify-between">
+              <p class="font-display font-semibold text-[34px] sm:text-[40px] leading-none text-[#B58438]">10 years</p>
+              <p class="mt-4 font-mono-tech text-[12px] text-[#EFE6D5]/80">Full mechanical repair or replacement</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- In the Box Manifest -->
+        <div class="mt-10 border border-[#B58438]/40 bg-[#1e382a] px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <span class="font-mono-tech text-[11px] tracking-[0.14em] uppercase text-[#B58438] shrink-0">
+            In the Box
+          </span>
+          <p class="font-mono-tech text-[12px] leading-[1.7] text-[#F6F2EA]">
+            01 Vespera 01 Timer &middot; 02 3 mm German Wool Felt Pad &middot; 03 Signed Calibration Card &middot; 04 Waxed Cotton Pouch
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Choose Your Edition (#editions) -->
+    <section id="editions" class="border-b border-[#DED6C8] py-16 md:py-24 scroll-mt-20">
+      <div class="max-w-[1320px] mx-auto px-4 sm:px-6">
+        <div class="text-center max-w-2xl mx-auto mb-14">
+          <p class="font-mono-tech text-[11px] sm:text-[12px] tracking-[0.14em] uppercase text-[#B58438] mb-3">
+            03 / Batch 014 Pre-Order
+          </p>
+          <h2 class="font-display font-semibold text-[32px] sm:text-[44px] leading-[1.1] text-[#1E1B18]">
+            Three finishes. Same weighted precision.
+          </h2>
+          <p class="mt-4 text-[16px] leading-[1.6] text-[#655D54]">
+            Every timer is serialized on the baseplate. Ships May 18 via insured UPS Ground.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+          <!-- Card 1: Raw Machined Brass -->
+          <div class="bg-[#FFFDF9] border border-[#DED6C8] p-7 sm:p-8 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-5">
+                <span class="font-mono-tech text-[11px] tracking-[0.08em] uppercase px-2.5 py-1 bg-[#EFE6D5] text-[#1E1B18]">
+                  19 of 60 left
+                </span>
+              </div>
+              <h3 class="font-display font-semibold text-[26px] text-[#1E1B18]">Raw Machined Brass</h3>
+              <p class="mt-2 font-display font-semibold text-[40px] leading-none text-[#1E1B18]">$148</p>
+              <p class="mt-4 text-[15px] leading-[1.6] text-[#655D54]">
+                Uncoated satin lathe finish that darkens naturally with the oils of your hands.
+              </p>
+
+              <ul class="mt-6 pt-6 border-t border-[#DED6C8] space-y-3 text-[15px] text-[#1E1B18]">
+                <li class="flex items-start gap-2.5"><span class="text-[#B58438] font-mono-tech">&bull;</span>C36000 raw brass body</li>
+                <li class="flex items-start gap-2.5"><span class="text-[#B58438] font-mono-tech">&bull;</span>Ivory dial with engraved indices</li>
+                <li class="flex items-start gap-2.5"><span class="text-[#B58438] font-mono-tech">&bull;</span>Charcoal wool felt pad</li>
+                <li class="flex items-start gap-2.5"><span class="text-[#B58438] font-mono-tech">&bull;</span>Serialized baseplate</li>
+              </ul>
+            </div>
+
+            <a href="mailto:orders@alderandgear.com?subject=Reserve%20Vespera%2001%20Raw%20Brass" class="mt-8 w-full inline-flex items-center justify-center border border-[#1E1B18] text-[#1E1B18] font-medium text-[14px] px-5 py-3.5 rounded-[2px] hover:bg-[#EFE6D5] transition-colors">
+              Reserve Raw Brass &mdash; $148
+            </a>
+          </div>
+
+          <!-- Card 2: Smoked Patina Bronze (Most Popular) -->
+          <div class="bg-[#FFFDF9] border-2 border-[#264635] flex flex-col justify-between">
+            <div>
+              <div class="bg-[#264635] text-[#F6F2EA] text-center font-mono-tech text-[11px] tracking-[0.14em] uppercase py-2">
+                Most Popular
+              </div>
+              <div class="p-7 sm:p-8">
+                <div class="flex items-center justify-between gap-2 mb-5">
+                  <span class="font-mono-tech text-[11px] tracking-[0.08em] uppercase px-2.5 py-1 bg-[#EFE6D5] text-[#264635]">
+                    11 of 45 left
+                  </span>
+                </div>
+                <h3 class="font-display font-semibold text-[26px] text-[#1E1B18]">Smoked Patina Bronze</h3>
+                <p class="mt-2 font-display font-semibold text-[40px] leading-none text-[#1E1B18]">$164</p>
+                <p class="mt-4 text-[15px] leading-[1.6] text-[#655D54]">
+                  Hand-darkened in small chemical baths and sealed with microcrystalline Renaissance wax.
+                </p>
+
+                <ul class="mt-6 pt-6 border-t border-[#DED6C8] space-y-3 text-[15px] text-[#1E1B18]">
+                  <li class="flex items-start gap-2.5"><span class="text-[#264635] font-mono-tech">&bull;</span>Deep espresso-bronze finish</li>
+                  <li class="flex items-start gap-2.5"><span class="text-[#264635] font-mono-tech">&bull;</span>Warm cream dial</li>
+                  <li class="flex items-start gap-2.5"><span class="text-[#264635] font-mono-tech">&bull;</span>Moss-green wool felt pad</li>
+                  <li class="flex items-start gap-2.5"><span class="text-[#264635] font-mono-tech">&bull;</span>Serialized baseplate</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="px-7 sm:px-8 pb-7 sm:pb-8">
+              <a href="mailto:orders@alderandgear.com?subject=Reserve%20Vespera%2001%20Smoked%20Bronze" class="w-full inline-flex items-center justify-center bg-[#264635] text-[#FFFDF9] font-medium text-[14px] px-5 py-3.5 rounded-[2px] hover:bg-[#1e382a] transition-colors">
+                Reserve Smoked Bronze &mdash; $164
+              </a>
+            </div>
+          </div>
+
+          <!-- Card 3: The Studio Pair -->
+          <div class="bg-[#FFFDF9] border border-[#DED6C8] p-7 sm:p-8 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-5">
+                <span class="font-mono-tech text-[11px] tracking-[0.08em] uppercase px-2.5 py-1 bg-[#EFE6D5] text-[#1E1B18]">
+                  4 of 15 left
+                </span>
+                <span class="font-mono-tech text-[11px] font-medium tracking-[0.06em] uppercase text-[#B58438]">
+                  Save $37
+                </span>
+              </div>
+              <h3 class="font-display font-semibold text-[26px] text-[#1E1B18]">The Studio Pair</h3>
+              <div class="mt-2 flex items-baseline gap-3">
+                <p class="font-display font-semibold text-[40px] leading-none text-[#1E1B18]">$275</p>
+                <span class="font-display text-[22px] text-[#655D54] line-through">$312</span>
+              </div>
+              <p class="mt-4 text-[15px] leading-[1.6] text-[#655D54]">
+                One Raw Brass + one Smoked Bronze timer, paired with a milled American walnut desk tray.
+              </p>
+
+              <ul class="mt-6 pt-6 border-t border-[#DED6C8] space-y-3 text-[15px] text-[#1E1B18]">
+                <li class="flex items-start gap-2.5"><span class="text-[#B58438] font-mono-tech">&bull;</span>Both Batch 014 editions</li>
+                <li class="flex items-start gap-2.5"><span class="text-[#B58438] font-mono-tech">&bull;</span>Solid walnut catch-all tray</li>
+                <li class="flex items-start gap-2.5"><span class="text-[#B58438] font-mono-tech">&bull;</span>Two wool pads</li>
+                <li class="flex items-start gap-2.5"><span class="text-[#B58438] font-mono-tech">&bull;</span>Priority insured shipping</li>
+              </ul>
+            </div>
+
+            <a href="mailto:orders@alderandgear.com?subject=Reserve%20Vespera%2001%20Studio%20Pair" class="mt-8 w-full inline-flex items-center justify-center border border-[#1E1B18] text-[#1E1B18] font-medium text-[14px] px-5 py-3.5 rounded-[2px] hover:bg-[#EFE6D5] transition-colors">
+              Reserve Studio Pair &mdash; $275
+            </a>
+          </div>
+        </div>
+
+        <p class="mt-8 text-center font-mono-tech text-[12px] text-[#655D54]">
+          30-day desk trial. Free US shipping &middot; $22 flat-rate international DHL Express.
+        </p>
+      </div>
+    </section>
+
+    <!-- 6. From Desks Around the World (#reviews) -->
+    <section id="reviews" class="border-b border-[#DED6C8] py-16 md:py-24 scroll-mt-20">
+      <div class="max-w-[1320px] mx-auto px-4 sm:px-6">
+        <div class="max-w-2xl mb-12">
+          <p class="font-mono-tech text-[11px] sm:text-[12px] tracking-[0.14em] uppercase text-[#B58438] mb-3">
+            04 / Owner Notes
+          </p>
+          <h2 class="font-display font-semibold text-[32px] sm:text-[42px] leading-[1.12] text-[#1E1B18]">
+            Used daily by people who guard their hours.
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <blockquote class="bg-[#FFFDF9] border border-[#DED6C8] p-7 flex flex-col justify-between">
+            <p class="font-display italic text-[19px] sm:text-[20px] leading-[1.5] text-[#1E1B18]">
+              &ldquo;I keep my phone in the hallway now. Two 50-minute winds in the morning get me through structural drawings faster than four hours of tab-switching.&rdquo;
+            </p>
+            <footer class="mt-6 pt-5 border-t border-[#DED6C8]">
+              <p class="font-medium text-[14px] text-[#1E1B18]">Hannah Lindqvist</p>
+              <p class="mt-1 font-mono-tech text-[11px] text-[#655D54]">Principal Architect, Minneapolis &middot; Batch 009</p>
+            </footer>
+          </blockquote>
+
+          <blockquote class="bg-[#FFFDF9] border border-[#DED6C8] p-7 flex flex-col justify-between">
+            <p class="font-display italic text-[19px] sm:text-[20px] leading-[1.5] text-[#1E1B18]">
+              &ldquo;The tick is quieter than a wall clock&mdash;more like a faint heartbeat&mdash;and the single bell at the end never startles me out of a sentence.&rdquo;
+            </p>
+            <footer class="mt-6 pt-5 border-t border-[#DED6C8]">
+              <p class="font-medium text-[14px] text-[#1E1B18]">Devon Morales</p>
+              <p class="mt-1 font-mono-tech text-[11px] text-[#655D54]">Novelist, Toronto &middot; Batch 011</p>
+            </footer>
+          </blockquote>
+
+          <blockquote class="bg-[#FFFDF9] border border-[#DED6C8] p-7 flex flex-col justify-between">
+            <p class="font-display italic text-[19px] sm:text-[20px] leading-[1.5] text-[#1E1B18]">
+              &ldquo;Mine has darkened to the color of an old trumpet after fourteen months on the studio bench. Easily the heaviest, best-made thing I bought all year.&rdquo;
+            </p>
+            <footer class="mt-6 pt-5 border-t border-[#DED6C8]">
+              <p class="font-medium text-[14px] text-[#1E1B18]">Keiko Sato</p>
+              <p class="mt-1 font-mono-tech text-[11px] text-[#655D54]">Industrial Designer, Austin &middot; Batch 006</p>
+            </footer>
+          </blockquote>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Frequently Asked Questions (#faq) -->
+    <section id="faq" class="py-16 md:py-24 scroll-mt-20">
+      <div class="max-w-[900px] mx-auto px-4 sm:px-6">
+        <div class="mb-10">
+          <p class="font-mono-tech text-[11px] sm:text-[12px] tracking-[0.14em] uppercase text-[#B58438] mb-3">
+            05 / Questions
+          </p>
+          <h2 class="font-display font-semibold text-[32px] sm:text-[42px] leading-[1.12] text-[#1E1B18]">
+            Common questions.
+          </h2>
+        </div>
+
+        <div class="border-t border-b border-[#DED6C8] divide-y divide-[#DED6C8]">
+          <details class="group py-5">
+            <summary class="flex items-center justify-between gap-4 cursor-pointer font-display font-semibold text-[20px] sm:text-[22px] text-[#1E1B18] hover:text-[#264635]">
+              <span>How loud is the ticking?</span>
+              <span class="faq-icon font-mono-tech text-[22px] leading-none text-[#B58438] shrink-0">+</span>
+            </summary>
+            <p class="mt-3 pr-8 text-[16px] leading-[1.65] text-[#655D54]">
+              Measured at 48 dB from 30 cm away, roughly the volume of a quiet library whisper. The inner brass housing is lined with a 1.5 mm cork acoustic collar.
+            </p>
+          </details>
+
+          <details class="group py-5">
+            <summary class="flex items-center justify-between gap-4 cursor-pointer font-display font-semibold text-[20px] sm:text-[22px] text-[#1E1B18] hover:text-[#264635]">
+              <span>Does it need batteries or winding maintenance?</span>
+              <span class="faq-icon font-mono-tech text-[22px] leading-none text-[#B58438] shrink-0">+</span>
+            </summary>
+            <p class="mt-3 pr-8 text-[16px] leading-[1.65] text-[#655D54]">
+              No batteries ever. Twisting the bezel to set your minutes winds the mainspring automatically. The escapement is factory-lubricated for at least 10 years of daily use.
+            </p>
+          </details>
+
+          <details class="group py-5">
+            <summary class="flex items-center justify-between gap-4 cursor-pointer font-display font-semibold text-[20px] sm:text-[22px] text-[#1E1B18] hover:text-[#264635]">
+              <span>How accurate is a mechanical 60-minute timer?</span>
+              <span class="faq-icon font-mono-tech text-[22px] leading-none text-[#B58438] shrink-0">+</span>
+            </summary>
+            <p class="mt-3 pr-8 text-[16px] leading-[1.65] text-[#655D54]">
+              Each movement is bench-regulated in our Portland shop to within &plusmn;1.5 seconds across a full 60-minute run.
+            </p>
+          </details>
+
+          <details class="group py-5">
+            <summary class="flex items-center justify-between gap-4 cursor-pointer font-display font-semibold text-[20px] sm:text-[22px] text-[#1E1B18] hover:text-[#264635]">
+              <span>Do you ship outside the United States?</span>
+              <span class="faq-icon font-mono-tech text-[22px] leading-none text-[#B58438] shrink-0">+</span>
+            </summary>
+            <p class="mt-3 pr-8 text-[16px] leading-[1.65] text-[#655D54]">
+              Yes. We ship to Canada, the UK, the EU, Japan, and Australia via DHL Express for a flat $22 rate. Duties are shown transparently before dispatch.
+            </p>
+          </details>
+
+          <details class="group py-5">
+            <summary class="flex items-center justify-between gap-4 cursor-pointer font-display font-semibold text-[20px] sm:text-[22px] text-[#1E1B18] hover:text-[#264635]">
+              <span>What does the 10-year guarantee cover?</span>
+              <span class="faq-icon font-mono-tech text-[22px] leading-none text-[#B58438] shrink-0">+</span>
+            </summary>
+            <p class="mt-3 pr-8 text-[16px] leading-[1.65] text-[#655D54]">
+              If the escapement drifts, the bell loses resonance, or any internal spring fails within 10 years of purchase, mail it back to Portland and we repair or replace it free of charge.
+            </p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Final CTA Band -->
+    <section class="max-w-[1320px] mx-auto px-4 sm:px-6 pb-16">
+      <div class="bg-[#EFE6D5] border border-[#DED6C8] px-6 py-12 sm:p-14 flex flex-col md:flex-row md:items-center justify-between gap-8">
+        <div>
+          <h2 class="font-display font-semibold text-[30px] sm:text-[42px] leading-[1.1] text-[#1E1B18]">
+            Wind it once. Get an hour back.
+          </h2>
+          <p class="mt-3 text-[16px] text-[#655D54]">
+            Batch 014 closes when the last 34 units are claimed.
+          </p>
+        </div>
+        <a href="#editions" class="inline-flex items-center justify-center bg-[#264635] text-[#FFFDF9] font-medium text-[14px] px-7 py-4 rounded-[2px] hover:bg-[#1e382a] transition-colors shrink-0">
+          Choose Your Edition &uarr;
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-[#DED6C8] bg-[#F6F2EA]">
+    <div class="max-w-[1320px] mx-auto px-4 sm:px-6 py-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 font-mono-tech text-[11px] sm:text-[12px] text-[#655D54]">
+      <div class="space-y-1">
+        <p>Alder &amp; Gear Co. &middot; 1420 SE Water Ave, Suite 2B, Portland, OR 97214</p>
+        <p>&copy; 2027 Alder &amp; Gear Co.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-6">
+        <a href="mailto:hello@alderandgear.com" class="hover:text-[#1E1B18] transition-colors">hello@alderandgear.com</a>
+        <a href="#top" class="text-[#264635] font-medium hover:text-[#1E1B18] transition-colors">Back to top &uarr;</a>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

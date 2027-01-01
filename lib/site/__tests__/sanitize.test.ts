@@ -229,15 +229,58 @@ describe("cleanSectionHtml — image storage allowlist & CSS safety", () => {
     expect(
       isSafeImageUrl("https://store1.public.blob.vercel-storage.com/a/b.png"),
     ).toBe(true);
+    expect(isSafeImageUrl("/templates/portfolio/hero-cloister.jpg")).toBe(true);
+    expect(isSafeImageUrl("/templates/link-in-bio/avatar-soraia.webp")).toBe(
+      true,
+    );
+    expect(isSafeImageUrl("/templates/../secret.jpg")).toBe(false);
+    expect(isSafeImageUrl("/templates/portfolio/icon.svg")).toBe(false);
+    expect(isSafeImageUrl("/templates/portfolio/hero.jpg?x=1")).toBe(false);
+    expect(isSafeImageUrl("/api/internal/image.png")).toBe(false);
     expect(isSafeImageUrl("https://evil.com/a.png")).toBe(false);
     expect(
       isSafeImageUrl("https://user:pass@store1.public.blob.vercel-storage.com/a.png"),
     ).toBe(false);
     expect(
-      isSafeImageUrl("https://cdn.folio.site/a.png", {
-        allowedImageHosts: ["cdn.folio.site"],
-      }),
+      isSafeImageUrl(
+        "https://saq4jkdhzf4qie1a.public.blob.vercel-storage.com/uploads/u1/profile/avatar.png",
+        { blobStoreHost: "saq4jkdhzf4qie1a.public.blob.vercel-storage.com" },
+      ),
     ).toBe(true);
+    expect(
+      isSafeImageUrl(
+        "https://otherstore.public.blob.vercel-storage.com/uploads/u1/profile/avatar.png",
+        { blobStoreHost: "saq4jkdhzf4qie1a.public.blob.vercel-storage.com" },
+      ),
+    ).toBe(false);
+    expect(
+      isSafeImageUrl("https://cdn.folio.site/a.png", {
+        blobStoreHost: "saq4jkdhzf4qie1a.public.blob.vercel-storage.com",
+      }),
+    ).toBe(false);
+    expect(
+      isSafeImageUrl("https://images.unsplash.com/photo-123.jpg", {
+        blobStoreHost: "saq4jkdhzf4qie1a.public.blob.vercel-storage.com",
+      }),
+    ).toBe(false);
+  });
+
+  it("keeps app-hosted /templates images in cleanSectionHtml and strips unsafe relative paths", () => {
+    const html = `
+      <div>
+        <img src="/templates/portfolio/hero-cloister.jpg" alt="Cloister" class="w-full">
+        <img src="/templates/../private.jpg" alt="Traversal">
+        <img src="/templates/portfolio/vector.svg" alt="SVG">
+        <img src="/other/image.jpg" alt="Other">
+      </div>
+    `;
+    const clean = cleanSectionHtml(html);
+
+    expect(clean).toContain('src="/templates/portfolio/hero-cloister.jpg"');
+    expect(clean).not.toContain("private.jpg");
+    expect(clean).not.toContain("vector.svg");
+    expect(clean).not.toContain("/other/image.jpg");
+    expect(clean.match(/<img\b/g)?.length).toBe(1);
   });
 
   it("strips inline style attributes and CSS url() vectors inside Tailwind arbitrary classes", () => {

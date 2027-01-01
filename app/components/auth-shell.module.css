@@ -1,0 +1,86 @@
+.shell {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  color: #e8f4ea;
+  background:
+    radial-gradient(
+      95% 55% at 50% 108%,
+      rgba(71, 224, 123, 0.28) 0%,
+      rgba(35, 156, 85, 0.18) 28%,
+      rgba(8, 40, 20, 0) 64%
+    ),
+    radial-gradient(
+      50% 50% at 78% 26%,
+      rgba(71, 224, 123, 0.16),
+      transparent 70%
+    ),
+    linear-gradient(180deg, var(--f0) 0%, var(--f1) 55%, #0a3119 100%);
+}
+
+.sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.vortex {
+  position: absolute;
+  right: -12%;
+  top: -18%;
+  width: 78%;
+  height: 120%;
+  opacity: 0.9;
+}
+
+.stars i {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #e9ffe9;
+  opacity: 0.6;
+}
+
+.moon {
+  position: absolute;
+  right: 21%;
+  top: 128px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 36% 34%,
+    #fff9d6 0%,
+    #eedc86 55%,
+    #b8a24a 100%
+  );
+  box-shadow: 0 0 50px 12px rgba(240, 222, 140, 0.32);
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 768px) {
+  .vortex {
+    right: -32%;
+    top: -10%;
+    width: 120%;
+    opacity: 0.65;
+  }
+
+  .moon {
+    right: 10%;
+    top: 88px;
+    width: 36px;
+    height: 36px;
+  }
+}

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { Show, SignInButton, SignUpButton, UserButton } from "@clerk/nextjs";
+import { TeamSwitcher } from "./components/team-switcher";
 import {
   GitHubIcon,
   InstagramFillIcon,
@@ -241,6 +242,7 @@ export default function Home() {
                   >
                     Dashboard
                   </Link>
+                  <TeamSwitcher tone="dark" />
                   <UserButton />
                 </Show>
               </Suspense>
@@ -629,7 +631,7 @@ export default function Home() {
               </ul>
               <Link
                 className={`${styles.pill} ${styles.lime}`}
-                href="/sign-up"
+                href="/pricing"
                 prefetch={false}
               >
                 Go Pro <span aria-hidden="true">→</span>

@@ -9,43 +9,47 @@ import type { TemplateId } from "@/lib/events";
 import { GitHubIcon } from "./icons";
 import styles from "./page.module.css";
 
-type Example = {
+type TemplateOption = {
   id: TemplateId;
   label: string;
-  prompt: string;
+  placeholder: string;
 };
 
-const EXAMPLES: Example[] = [
+const TEMPLATE_OPTIONS: TemplateOption[] = [
   {
     id: "portfolio",
     label: "Portfolio",
-    prompt:
-      "Portfolio for a frontend engineer, 5 years, React and design systems. I want something clean and fast.",
+    placeholder:
+      "Describe your portfolio (your role, projects, city, contact) — we’ll use the Portfolio template as a visual reference…",
   },
   {
     id: "landing",
     label: "Landing page",
-    prompt:
-      "Landing page for Brew Log, an app that saves your home coffee recipes. Launching next month on the App Store. Big type and bold color.",
+    placeholder:
+      "Describe your product or launch (what it is, price, features) — we’ll use the Landing page template as a visual reference…",
   },
   {
     id: "link",
     label: "Link page",
-    prompt:
-      "Link page for a ceramics artist in Porto: my shop, my Instagram and the markets I'm at this month.",
+    placeholder:
+      "Describe your link page (who you are, your links, shop or schedule) — we’ll use the Link page template as a visual reference…",
   },
 ];
+
+const DEFAULT_PLACEHOLDER =
+  "Describe your site, or paste your resume: “Portfolio for a frontend engineer in Lisbon, 5 years, design systems…”";
 
 export function PromptForm() {
   const router = useRouter();
   const { isSignedIn } = useAuth();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [value, setValue] = useState("");
-  const [exampleId, setExampleId] = useState<TemplateId | null>(null);
+  const [selectedTemplate, setSelectedTemplate] = useState<TemplateId | null>(
+    null,
+  );
 
-  function chooseExample(example: Example) {
-    setValue(example.prompt);
-    setExampleId(example.id);
+  function toggleTemplate(id: TemplateId) {
+    setSelectedTemplate((current) => (current === id ? null : id));
     textareaRef.current?.focus();
   }
 
@@ -54,18 +58,7 @@ export function PromptForm() {
       (current) =>
         current + (current ? "\n" : "") + "GitHub: github.com/mayaokafor",
     );
-    setExampleId(null);
     textareaRef.current?.focus();
-  }
-
-  function handleChange(next: string) {
-    setValue(next);
-    if (exampleId) {
-      const example = EXAMPLES.find((item) => item.id === exampleId);
-      if (!example || example.prompt !== next) {
-        setExampleId(null);
-      }
-    }
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -78,13 +71,17 @@ export function PromptForm() {
     }
 
     captureBrowserEvent("prompt_submitted", {
-      source: exampleId ? "example" : "prompt",
+      source: "prompt",
       prompt_length: prompt.length,
-      template: exampleId,
+      template: selectedTemplate,
     });
-    savePrompt(prompt);
-    router.push(isSignedIn ? "/dashboard" : "/sign-up");
+    savePrompt(prompt, selectedTemplate);
+    router.push(isSignedIn ? "/editor" : "/sign-up");
   }
+
+  const activeOption = TEMPLATE_OPTIONS.find(
+    (option) => option.id === selectedTemplate,
+  );
 
   return (
     <form className={styles.prompt} onSubmit={handleSubmit}>
@@ -92,9 +89,9 @@ export function PromptForm() {
         ref={textareaRef}
         id="pt"
         aria-label="Describe your site"
-        placeholder="Describe your site, or paste your resume: “Portfolio for a frontend engineer in Lisbon, 5 years, design systems…”"
+        placeholder={activeOption?.placeholder ?? DEFAULT_PLACEHOLDER}
         value={value}
-        onChange={(event) => handleChange(event.target.value)}
+        onChange={(event) => setValue(event.target.value)}
       />
       <div className={styles.pbar}>
         <button type="button" className={styles.pbtn} onClick={addGithub}>
@@ -102,16 +99,20 @@ export function PromptForm() {
           Add GitHub
         </button>
         <span className={styles.sep} />
-        {EXAMPLES.map((example) => (
-          <button
-            key={example.id}
-            type="button"
-            className={styles.pbtn}
-            onClick={() => chooseExample(example)}
-          >
-            {example.label}
-          </button>
-        ))}
+        {TEMPLATE_OPTIONS.map((option) => {
+          const isSelected = selectedTemplate === option.id;
+          return (
+            <button
+              key={option.id}
+              type="button"
+              aria-pressed={isSelected}
+              className={`${styles.pbtn} ${isSelected ? styles.pbtnActive : ""}`}
+              onClick={() => toggleTemplate(option.id)}
+            >
+              {option.label}
+            </button>
+          );
+        })}
         <button
           className={styles.send}
           type="submit"

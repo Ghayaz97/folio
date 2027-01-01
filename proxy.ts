@@ -2,6 +2,7 @@ import { clerkMiddleware } from "@clerk/nextjs/server";
 
 function isPublicPath(pathname: string): boolean {
   if (pathname === "/") return true;
+  if (pathname === "/pricing" || pathname.startsWith("/pricing/")) return true;
   if (pathname === "/s" || pathname.startsWith("/s/")) return true;
   if (pathname === "/sign-in" || pathname.startsWith("/sign-in/")) return true;
   if (pathname === "/sign-up" || pathname.startsWith("/sign-up/")) return true;
